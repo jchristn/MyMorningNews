@@ -42,6 +42,35 @@ export function splitBriefingMarkdown(markdown) {
   };
 }
 
+// Split a section body at its level-three headings ("### Topic"): the text before the first one, then each group with
+// its heading, body, and the number of top-level list items in it. Headings inside fenced code are not split.
+export function splitSubsections(body) {
+  const lines = String(body || '').replace(/\r\n/g, '\n').split('\n');
+  const intro = [];
+  const groups = [];
+  let current = null;
+  let fenced = false;
+  for (const line of lines) {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    const h3 = !fenced ? /^###\s+(.+?)\s*#*\s*$/.exec(line) : null;
+    if (h3 && !line.startsWith('####')) {
+      current = { heading: h3[1].trim(), lines: [] };
+      groups.push(current);
+      continue;
+    }
+    if (current) current.lines.push(line);
+    else intro.push(line);
+  }
+  return {
+    intro: intro.join('\n').trim(),
+    groups: groups.map((g) => ({
+      heading: g.heading,
+      body: g.lines.join('\n').trim(),
+      count: g.lines.filter((l) => /^([-*+]|\d+[.)])\s+/.test(l)).length
+    }))
+  };
+}
+
 // Turn bare numbered citations ("[3]") into links to the Sources list. Markdown links ("[3](url)"), reference
 // definition lines ("[3]: url"), images, escaped brackets, and fenced or inline code are left alone.
 export function linkCitations(markdown) {

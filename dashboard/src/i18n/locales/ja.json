@@ -2901,7 +2901,10 @@
       "items": "このブリーフィングの内容 ({count})",
       "files": "ファイル",
       "period": "対象期間",
-      "readMinutes": "{minutes} 分で読めます"
+      "readMinutes": "{minutes} 分で読めます",
+      "collapseAll": "すべて折りたたむ",
+      "expandAll": "すべて展開",
+      "groupItems": "{count, plural, other {# 件}}"
     },
     "delete": {
       "title": "ブリーフィングを削除",

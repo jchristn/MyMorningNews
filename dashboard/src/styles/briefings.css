@@ -603,3 +603,75 @@
     height: 44px;
   }
 }
+
+/* Edition topics as cards that open and close (Today). */
+.briefing-group-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.briefing-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.briefing-group {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.briefing-group[open] {
+  border-inline-start: 3px solid var(--color-primary);
+}
+
+.briefing-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-md);
+}
+
+.briefing-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.briefing-group > summary:hover {
+  background: var(--color-surface-alt);
+}
+
+.briefing-group > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.briefing-group > summary h3 {
+  margin: 0;
+  font-size: var(--font-size-base);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.briefing-group > summary svg {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.briefing-group-body {
+  padding: 0 14px 12px;
+  padding-inline-start: 38px;
+}
+
+.briefing-group-body > :first-child {
+  margin-top: 0;
+}
+
+.briefing-group-body > :last-child {
+  margin-bottom: 0;
+}

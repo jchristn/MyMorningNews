@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [0.1.0-alpha] - Unreleased
 
+- Launch catalog: 51 system briefings published on production on 2026-12-09 through the admin catalog API, all free-eligible, across World, Business, Technology, Science and Health, Sports, Culture, Lifestyle, and Work and Careers. Each runs at 10:00 UTC (daily, weekdays, or weekly), compares with its last three issues, and makes audio.
+- Dashboard Today: each topic of the edition briefing (every level-three group in a section, including system briefings) is a card that opens and closes, all open at first, with its item count and a Collapse all / Expand all button when there are two or more. The reader page is unchanged.
 - Production server and dashboard deployed as `comparison-20261127-1` from `e9fa053` (schema 42) after green CI and a migration rehearsal. Owner-approved mobile build 12 (store version 0.1.0) is in internal TestFlight and Google Play testing. Google Play Real-time Developer Notifications are configured on the server and in Pub/Sub; the Play Console topic setting is the remaining step.
 - Downgrade notice (platform plan section 8.4): when a plan change leaves an account with more recurring custom topics than its limit, the owner gets one `TopicsOverLimit` notification (email with its own `TopicLimitEmails` unsubscribe category, in-app, and push) saying how many topics are past the limit, that nothing is deleted, and linking to the keep-order screen. A 15-minute sweep (`TopicSlotNoticeWorker`) covers every way the limit can drop; schema migration 42 adds `topicslotnotices`, so the notice fires once per transition into over-limit and again only after the account was back within the limit. The public unsubscribe page now names the topic review and topic limit categories.
 - System briefing research form baseline preview: `POST /v1.0/api/admin/catalog/{id}/research/history/preview` shows which published canonical issues the next run would compare with, for saved or unsaved settings, beside the admin comparison settings. Added to the three SDKs.
@@ -108,6 +110,7 @@ All notable changes to this project are documented here. The project follows [Se
 
 ### Fixed
 
+- Dashboard Today: the recent run briefing and one-time report rows were centered in the panel. They now fill the width, start-aligned, as separated rows with a document icon where there is no audio, the status only when it is not Ready, and the date at the end; on narrow screens the title wraps and the date sits beneath it.
 - The public client configuration no longer publishes a loopback MCP address on a public server. `mcpUrl` is an explicit `MYMORNINGNEWS_MCP_PUBLIC_URL`, or the public base URL plus `/mcp` when `MYMORNINGNEWS_MCP_ON_PUBLIC_BASE_URL=true`, or the local default on a local install, and is otherwise left out. The dashboard's MCP page asks for the address instead of suggesting a loopback one.
 - Server, scripts, SDKs, and documentation, from the 2026-11-20 user testing session:
   - Saving server settings works in the Docker stack. The settings file is a single-file bind mount, which cannot be replaced by a rename, so a save that cannot rename now writes the file in place (and leaves no `.tmp` file behind); elsewhere saves stay atomic. HOSTING.md explains the file and environment routes (UT-001).

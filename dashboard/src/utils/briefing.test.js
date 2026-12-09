@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { briefingFilename, citationAnchor, itemHref, linkCitations, matchSections, parseSourceList, splitBriefingMarkdown, splitSourceList } from './briefing.js';
+import { briefingFilename, citationAnchor, itemHref, linkCitations, matchSections, parseSourceList, splitBriefingMarkdown, splitSourceList, splitSubsections } from './briefing.js';
 import { frontMatterName, lineRange, starterTemplate, templateCapabilities, templateFilename } from './briefingTemplate.js';
 import { MARKDOWN, SECTIONS } from '../test/briefingFixtures.js';
 
@@ -10,6 +10,16 @@ describe('briefing Markdown helpers', () => {
     expect(parsed.preamble).toContain('The most important development');
     expect(parsed.chunks.map((c) => c.heading)).toEqual(['Top of the news', 'Sources', 'Notes']);
     expect(parsed.chunks[2].body).toContain('## not a heading');
+  });
+
+  it('splits a section at its level-three headings, counting top-level list items and ignoring headings in code', () => {
+    const parsed = splitSubsections('Intro line.\n\n### Heat pumps\n\n- **A** [1]: one.\n  - nested\n- **B**: two.\n\n### AI tools ###\n\n1. First\n\n```\n### not a heading\n```\n\n#### Deeper\n\ntext');
+    expect(parsed.intro).toBe('Intro line.');
+    expect(parsed.groups.map((g) => g.heading)).toEqual(['Heat pumps', 'AI tools']);
+    expect(parsed.groups.map((g) => g.count)).toEqual([2, 1]);
+    expect(parsed.groups[1].body).toContain('### not a heading');
+    expect(parsed.groups[1].body).toContain('#### Deeper');
+    expect(splitSubsections('- only a list').groups).toEqual([]);
   });
 
   it('links bare citations and leaves links, definitions, images, and code alone', () => {

@@ -2901,7 +2901,10 @@
       "items": "En este resumen informativo ({count})",
       "files": "Archivos",
       "period": "Abarca",
-      "readMinutes": "{minutes} min de lectura"
+      "readMinutes": "{minutes} min de lectura",
+      "collapseAll": "Contraer todo",
+      "expandAll": "Expandir todo",
+      "groupItems": "{count, plural, one {# elemento} other {# elementos}}"
     },
     "delete": {
       "title": "Eliminar resumen informativo",

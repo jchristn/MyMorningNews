@@ -2901,7 +2901,10 @@
       "items": "In diesem Briefing ({count})",
       "files": "Dateien",
       "period": "Zeitraum",
-      "readMinutes": "{minutes} Min. Lesezeit"
+      "readMinutes": "{minutes} Min. Lesezeit",
+      "collapseAll": "Alle einklappen",
+      "expandAll": "Alle ausklappen",
+      "groupItems": "{count, plural, one {# Eintrag} other {# Einträge}}"
     },
     "delete": {
       "title": "Briefing löschen",

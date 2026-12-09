@@ -2901,7 +2901,10 @@
       "items": "本简报包含（{count}）",
       "files": "文件",
       "period": "涵盖时段",
-      "readMinutes": "阅读约 {minutes} 分钟"
+      "readMinutes": "阅读约 {minutes} 分钟",
+      "collapseAll": "全部折叠",
+      "expandAll": "全部展开",
+      "groupItems": "{count, plural, other {# 项}}"
     },
     "delete": {
       "title": "删除简报",

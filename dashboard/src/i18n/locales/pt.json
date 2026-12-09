@@ -2901,7 +2901,10 @@
       "items": "Neste boletim ({count})",
       "files": "Arquivos",
       "period": "Abrange",
-      "readMinutes": "{minutes} min de leitura"
+      "readMinutes": "{minutes} min de leitura",
+      "collapseAll": "Recolher tudo",
+      "expandAll": "Expandir tudo",
+      "groupItems": "{count, plural, one {# item} other {# itens}}"
     },
     "delete": {
       "title": "Excluir boletim",

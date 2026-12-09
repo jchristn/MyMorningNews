@@ -2901,7 +2901,10 @@
       "items": "In this briefing ({count})",
       "files": "Files",
       "period": "Covers",
-      "readMinutes": "{minutes} min read"
+      "readMinutes": "{minutes} min read",
+      "collapseAll": "Collapse all",
+      "expandAll": "Expand all",
+      "groupItems": "{count, plural, one {# item} other {# items}}"
     },
     "delete": {
       "title": "Delete briefing",

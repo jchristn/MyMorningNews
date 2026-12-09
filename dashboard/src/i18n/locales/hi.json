@@ -2901,7 +2901,10 @@
       "items": "इस ब्रीफ़िंग में ({count})",
       "files": "फ़ाइलें",
       "period": "अवधि",
-      "readMinutes": "{minutes} मिनट में पढ़ें"
+      "readMinutes": "{minutes} मिनट में पढ़ें",
+      "collapseAll": "सभी संक्षिप्त करें",
+      "expandAll": "सभी विस्तृत करें",
+      "groupItems": "{count, plural, one {# आइटम} other {# आइटम}}"
     },
     "delete": {
       "title": "ब्रीफ़िंग हटाएँ",

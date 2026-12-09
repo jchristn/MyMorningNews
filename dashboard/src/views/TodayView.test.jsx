@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { ApiError } from '../utils/api.js';
 import { EMPTY_PAGE } from '../test/fakeClient.js';
 import { page, renderRoute } from '../test/renderRoute.jsx';
-import { BRIEFING, EDITION, detail } from '../test/briefingFixtures.js';
+import { BRIEFING, EDITION, MARKDOWN, detail } from '../test/briefingFixtures.js';
 
 // listBriefings answers by kind and status, the way the Today page asks.
 function briefingLists({ ready = [BRIEFING], editions = [], runs = [], oneTime = [] } = {}) {
@@ -84,6 +84,33 @@ describe('TodayView', () => {
     expect(await screen.findByTestId('today-briefing', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.queryByTestId('compose-progress')).not.toBeInTheDocument();
   }, 10000);
+
+  it('shows each topic of the edition as a card that opens and closes, and leaves Ready off the recent rows', async () => {
+    const markdown = MARKDOWN.replace('## Sources', '## By topic\n\nTwo topics today.\n\n### Heat pumps\n\n- **Rebate cutoff** [1]: Invoice by December 31.\n- **Contractor guide**: Updated.\n\n### AI tools\n\n- **Agents** [2]: Shipped.\n\n## Sources');
+    const run = { ...BRIEFING, id: 'brf_run', kind: 'Run', title: 'Run briefing: AI tools' };
+    renderRoute('/dashboard/today', {
+      listEditions: vi.fn(async () => page([EDITION])),
+      listBriefings: briefingLists({ runs: [run] }),
+      getBriefing: vi.fn(async () => detail({ briefing: { ...BRIEFING, markdown } }))
+    });
+    const panel = await screen.findByTestId('today-briefing');
+    const byTopic = within(panel).getByRole('region', { name: 'By topic' });
+    expect(byTopic).toHaveTextContent('Two topics today.');
+    const cards = byTopic.querySelectorAll('details.briefing-group');
+    expect(cards).toHaveLength(2);
+    expect([...cards].every((c) => c.open)).toBe(true);
+    expect(within(cards[0]).getByRole('heading', { name: 'Heat pumps' })).toBeInTheDocument();
+    expect(cards[0]).toHaveTextContent('2 items');
+    expect(cards[1]).toHaveTextContent('1 item');
+    await userEvent.click(within(byTopic).getByRole('button', { name: 'Collapse all' }));
+    expect([...cards].some((c) => c.open)).toBe(false);
+    await userEvent.click(within(byTopic).getByRole('button', { name: 'Expand all' }));
+    expect([...cards].every((c) => c.open)).toBe(true);
+    expect(within(panel).getByRole('region', { name: 'Top of the news' }).querySelector('details')).toBeNull();
+    const runs = screen.getByTestId('today-runs');
+    expect(within(runs).getByRole('link', { name: 'Run briefing: AI tools' })).toBeInTheDocument();
+    expect(within(runs).queryByText('Ready')).toBeNull();
+  });
 
   it('explains when a briefing is already on the way', async () => {
     const composeEdition = vi.fn(async () => {

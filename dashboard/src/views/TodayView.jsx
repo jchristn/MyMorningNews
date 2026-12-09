@@ -54,7 +54,7 @@ function useListAudio(items) {
   return audio;
 }
 
-// A list of recent briefings. Each one with ready audio has a play button; pressing it opens a compact player under
+// A list of recent briefings, one row each: play button, title, status when it is not ready, and date. Each one with ready audio has a play button; pressing it opens a compact player under
 // the row and starts it. Only one plays at a time across the page (playingId lives in the page).
 function RecentList({ title, items, emptyText, moreHref, playingId, onPlay, testId }) {
   const { t } = useTranslation();
@@ -90,12 +90,14 @@ function RecentList({ title, items, emptyText, moreHref, playingId, onPlay, test
                       {playing ? <Square size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
                     </button>
                   ) : (
-                    <span className="play-toggle-placeholder" title={t('today.audio.none')} aria-hidden="true" />
+                    <span className="play-toggle-placeholder" title={t('today.audio.none')} aria-hidden="true">
+                      <FileText size={14} />
+                    </span>
                   )}
-                  <Link to={'/dashboard/briefings/' + encodeURIComponent(b.id)} className="truncate">
+                  <Link to={'/dashboard/briefings/' + encodeURIComponent(b.id)} className="recent-briefing-title truncate" title={name}>
                     {name}
                   </Link>
-                  <BriefingStatusBadge status={b.status} />
+                  <span className="recent-briefing-status">{b.status === 'Ready' ? null : <BriefingStatusBadge status={b.status} />}</span>
                   <DateCell value={b.composedUtc || b.createdUtc} />
                 </div>
                 {playing && episode ? (
@@ -313,7 +315,7 @@ export default function TodayView() {
             </div>
           </div>
           <BriefingAudio key={briefing.id} briefing={briefing} compact onSectionChange={setSpeakingSectionId} />
-          <BriefingMarkdown markdown={briefing.markdown} sections={latest.sections || []} currentSectionId={speakingSectionId} />
+          <BriefingMarkdown markdown={briefing.markdown} sections={latest.sections || []} currentSectionId={speakingSectionId} collapsibleGroups />
         </section>
       ) : null}
 

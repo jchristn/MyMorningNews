@@ -2901,7 +2901,10 @@
       "items": "Dalam taklimat ini ({count})",
       "files": "Fail",
       "period": "Meliputi",
-      "readMinutes": "{minutes} min bacaan"
+      "readMinutes": "{minutes} min bacaan",
+      "collapseAll": "Runtuhkan semua",
+      "expandAll": "Kembangkan semua",
+      "groupItems": "{count, plural, other {# item}}"
     },
     "delete": {
       "title": "Padam taklimat",

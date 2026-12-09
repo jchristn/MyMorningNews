@@ -2901,7 +2901,10 @@
       "items": "في هذا الموجز ({count})",
       "files": "الملفات",
       "period": "يغطي",
-      "readMinutes": "قراءة {minutes} دقيقة"
+      "readMinutes": "قراءة {minutes} دقيقة",
+      "collapseAll": "طي الكل",
+      "expandAll": "توسيع الكل",
+      "groupItems": "{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}"
     },
     "delete": {
       "title": "حذف الموجز",

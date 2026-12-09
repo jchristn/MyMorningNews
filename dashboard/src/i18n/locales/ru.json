@@ -2901,7 +2901,10 @@
       "items": "В этой сводке ({count})",
       "files": "Файлы",
       "period": "Период",
-      "readMinutes": "Чтение {minutes} мин"
+      "readMinutes": "Чтение {minutes} мин",
+      "collapseAll": "Свернуть все",
+      "expandAll": "Развернуть все",
+      "groupItems": "{count, plural, one {# элемент} few {# элемента} many {# элементов} other {# элемента}}"
     },
     "delete": {
       "title": "Удалить сводку",

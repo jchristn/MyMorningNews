@@ -72,7 +72,7 @@ export function useSetupStatus() {
 
 /** The name of a setup check: its kind, with the resource it is about when there is one. */
 function checkName(c, t) {
-  const kind = t('mobile.setup.kind.' + c.kind, { defaultValue: c.kind });
+  const kind = t('mobile.setup.kind.' + c.kind);
   return c.resourceName ? t('mobile.setup.checkTitle', { kind, name: c.resourceName }) : kind;
 }
 
@@ -117,7 +117,7 @@ export function SetupBlockedScreen({ setup, onSkip }) {
           <View style={{ gap: spacing.xs }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm }}>
               <T style={{ flex: 1, fontWeight: '600' }}>{checkName(c, t)}</T>
-              <Badge label={t('mobile.setup.state.' + c.state, { defaultValue: c.state })} tone={TONES[c.state] || 'neutral'} />
+              <Badge label={t('mobile.setup.state.' + c.state)} tone={TONES[c.state] || 'neutral'} />
             </View>
             {c.message ? <T variant="small">{c.message}</T> : null}
           </View>
@@ -143,7 +143,7 @@ export function SetupBlockedScreen({ setup, onSkip }) {
             <T variant="small">{t('mobile.setup.skipBody')}</T>
             {pending.map((c) => (
               <T key={c.key} variant="small" testID={'setup-skip-missing-' + c.key}>
-                {t('mobile.setup.skipItem', { name: checkName(c, t), state: t('mobile.setup.state.' + c.state, { defaultValue: c.state }) })}
+                {t('mobile.setup.skipItem', { name: checkName(c, t), state: t('mobile.setup.state.' + c.state) })}
               </T>
             ))}
             <Button title={t('mobile.setup.skipConfirm')} onPress={onSkip} testID="setup-skip-confirm-button" />

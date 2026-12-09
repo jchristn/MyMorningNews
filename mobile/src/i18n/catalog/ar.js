@@ -97,7 +97,6 @@ export const ar = {
   "nonBilled": "لا تتطلب خطتك المعيّنة اشتراكًا.",
   "verifying": "جارٍ التحقق من الدفع. يُحدّث الوصول بعد تحقق المزود فقط.",
   "manage": "إدارة الاشتراك",
-  "manageStore": "أدِر هذا الاشتراك في {provider}.",
   "signupOffer": "عرض التسجيل الخاص بك",
   "discount": "خصم {percent}% على العروض المؤهلة. تظهر الشروط النهائية عند الدفع.",
   "interval": "فترة الفوترة",
@@ -155,13 +154,17 @@ export const ar = {
   "verifying": "جارٍ التحقق من الشراء عبر الخادم.",
   "verified": "تم التحقق من الشراء وتحديث خطتك.",
   "empty": "لم يتم العثور على مشتريات نشطة مطابقة.",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "الويب" },
+  "manageIn": { "Apple": "أدِر هذا الاشتراك في App Store.", "Google": "أدِر هذا الاشتراك في Google Play.", "Stripe": "أدِر هذا الاشتراك عبر الويب." },
   "status": {
     "Active": "نشط",
     "Grace": "فترة سماح",
     "Suspended": "معلّق",
     "Canceled": "ملغى",
     "Expired": "منتهي",
-    "Revoked": "مسحوب"
+    "Revoked": "مسحوب",
+    "Pending": "قيد الانتظار",
+    "Refunded": "مُسترد"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const ar = {
     no: 'لا',
     openHint: 'يفتح التفاصيل',
     selectItem: 'اختر عنصرًا لعرضه هنا',
+    previousPage: 'السابق',
+    nextPage: 'التالي',
     close: 'إغلاق',
   },
   connection: {
@@ -381,7 +386,7 @@ export const ar = {
       ReviewPredictions: 'مراجعة التوقعات',
       Predict: 'التوقع',
       Suggest: 'الاقتراح',
-      ComposeRunBriefing: 'إعداد الموجز',
+      ComposeBriefing: 'إعداد الموجز',
       Notify: 'الإشعار',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const ar = {
       mobile: 'تطبيق الهاتف',
       customEndpoints: 'مفاتيح النماذج الخاصة بك',
       pinned: 'الموجزات المثبتة',
+      customTopics: 'المواضيع الخاصة',
+      systemSubscriptions: 'اشتراكات النظام',
+      customResearch: 'البحث المخصص',
+      oneTimeResearch: 'بحث لمرة واحدة',
+      catalogFreeOnly: 'الكتالوج المجاني فقط',
+      catalogAudio: 'صوت الكتالوج المشترك',
+      personalConnections: 'اتصالات المزود الشخصية',
+      audioDaily: 'الصوت المُنشأ يوميًا',
     },
     upcoming: 'القادم',
     period: 'من {from} إلى {to}',
@@ -1608,6 +1621,7 @@ export const ar = {
     done: 'تمت جدولة حذف حسابك. تحقق من بريدك الإلكتروني للاطلاع على التأكيد.',
     notAvailable: 'سيتوفر حذف حسابك من التطبيق في تحديث لاحق للخادم. يمكنك طلب الحذف على الويب الآن.',
     web: 'الحذف على الويب',
+    billingNotice: 'يؤدي حذف حسابك إلى إيقاف تجديدات Stripe وGoogle. ألغِ اشتراكات Apple في إعدادات App Store لإيقاف الرسوم المستقبلية. تسجيل الدخول مجدداً لا يعيد تشغيل اشتراك ملغى.',
   },
   export: {
     title: 'تصدير البيانات',
@@ -1696,7 +1710,7 @@ export const ar = {
     skippedMember: 'لن يعمل البحث إلى أن يكمل أحد المسؤولين الإعداد.',
     skippedReview: 'عرض ما ينقص',
     state: { Ready: 'جاهز', Missing: 'مفقود', Unverified: 'لم يُتحقق منه', Failed: 'فشل' },
-    kind: { Model: 'النموذج', Search: 'البحث', Embeddings: 'التضمينات', Email: 'البريد الإلكتروني' },
+    kind: { Model: 'النموذج', Search: 'البحث', Embeddings: 'التضمينات', Email: 'البريد الإلكتروني', Speech: 'النطق' },
   },
   share: {
     open: 'مشاركة رابط عام',

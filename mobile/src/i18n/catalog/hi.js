@@ -97,7 +97,6 @@ export const hi = {
   "nonBilled": "आपकी निर्धारित योजना के लिए सदस्यता आवश्यक नहीं है।",
   "verifying": "भुगतान जाँचा जा रहा है। प्रदाता के सत्यापन के बाद ही पहुँच बदलेगी।",
   "manage": "सदस्यता प्रबंधित करें",
-  "manageStore": "इस सदस्यता को {provider} में प्रबंधित करें।",
   "signupOffer": "आपका साइनअप ऑफ़र",
   "discount": "पात्र ऑफ़रों पर {percent}% छूट। अंतिम शर्तें भुगतान के समय दिखेंगी।",
   "interval": "बिलिंग अवधि",
@@ -155,13 +154,17 @@ export const hi = {
   "verifying": "सर्वर से खरीद सत्यापित की जा रही है।",
   "verified": "खरीद सत्यापित हुई। योजना अपडेट हो गई है।",
   "empty": "कोई मिलती-जुलती सक्रिय खरीद नहीं मिली।",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "वेब" },
+  "manageIn": { "Apple": "इस सदस्यता को App Store में प्रबंधित करें।", "Google": "इस सदस्यता को Google Play में प्रबंधित करें।", "Stripe": "इस सदस्यता को वेब पर प्रबंधित करें।" },
   "status": {
     "Active": "सक्रिय",
     "Grace": "छूट अवधि",
     "Suspended": "निलंबित",
     "Canceled": "रद्द",
     "Expired": "समाप्त",
-    "Revoked": "वापस लिया गया"
+    "Revoked": "वापस लिया गया",
+    "Pending": "लंबित",
+    "Refunded": "धनवापसी हुई"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const hi = {
     no: 'नहीं',
     openHint: 'विवरण खोलता है',
     selectItem: 'यहां देखने के लिए कोई आइटम चुनें',
+    previousPage: 'पिछला',
+    nextPage: 'अगला',
     close: 'बंद करें',
   },
   connection: {
@@ -381,7 +386,7 @@ export const hi = {
       ReviewPredictions: 'पूर्वानुमानों की समीक्षा करें',
       Predict: 'पूर्वानुमान लगाएं',
       Suggest: 'सुझाव दें',
-      ComposeRunBriefing: 'ब्रीफ़िंग तैयार करें',
+      ComposeBriefing: 'ब्रीफ़िंग तैयार करें',
       Notify: 'सूचित करें',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const hi = {
       mobile: 'मोबाइल ऐप',
       customEndpoints: 'आपकी अपनी मॉडल कुंजियां',
       pinned: 'पिन की गई ब्रीफ़िंग',
+      customTopics: 'अपने विषय',
+      systemSubscriptions: 'सिस्टम सदस्यताएँ',
+      customResearch: 'अपना शोध',
+      oneTimeResearch: 'एक बार का शोध',
+      catalogFreeOnly: 'केवल मुफ़्त कैटलॉग',
+      catalogAudio: 'साझा कैटलॉग ऑडियो',
+      personalConnections: 'निजी प्रदाता कनेक्शन',
+      audioDaily: 'प्रतिदिन बनाया गया ऑडियो',
     },
     upcoming: 'आगामी',
     period: '{from} से {to}',
@@ -1608,6 +1621,7 @@ export const hi = {
     done: 'आपका खाता हटाने के लिए शेड्यूल किया गया है। पुष्टि के लिए अपना ईमेल देखें।',
     notAvailable: 'ऐप से खाता हटाना सर्वर के किसी बाद के अपडेट में आएगा। आप अभी वेब पर हटाने का अनुरोध कर सकते हैं।',
     web: 'वेब पर हटाएं',
+    billingNotice: 'खाता हटाने से Stripe और Google के नवीनीकरण रुक जाते हैं। भविष्य के शुल्क रोकने के लिए App Store सेटिंग में Apple सदस्यताएँ रद्द करें। फिर से साइन इन करने से रद्द सदस्यता शुरू नहीं होती।',
   },
   export: {
     title: 'डेटा निर्यात करें',
@@ -1696,7 +1710,7 @@ export const hi = {
     skippedMember: 'जब तक कोई व्यवस्थापक सेटअप पूरा नहीं करता, शोध काम नहीं करेगा।',
     skippedReview: 'देखें क्या बाकी है',
     state: { Ready: 'तैयार', Missing: 'मौजूद नहीं', Unverified: 'सत्यापित नहीं', Failed: 'विफल' },
-    kind: { Model: 'मॉडल', Search: 'खोज', Embeddings: 'एम्बेडिंग', Email: 'ईमेल' },
+    kind: { Model: 'मॉडल', Search: 'खोज', Embeddings: 'एम्बेडिंग', Email: 'ईमेल', Speech: 'स्पीच' },
   },
   share: {
     open: 'सार्वजनिक लिंक साझा करें',

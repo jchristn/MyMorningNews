@@ -97,7 +97,6 @@ export const zh = {
   "nonBilled": "分配给你的方案无需订阅。",
   "verifying": "正在验证付款。服务商验证后才会更新权限。",
   "manage": "管理订阅",
-  "manageStore": "请在{provider}中管理此订阅。",
   "signupOffer": "你的注册优惠",
   "discount": "符合条件的优惠可减免{percent}%。最终条款在结账时显示。",
   "interval": "计费周期",
@@ -155,13 +154,17 @@ export const zh = {
   "verifying": "正在通过服务器验证购买。",
   "verified": "购买已验证，方案已刷新。",
   "empty": "未找到匹配的有效购买。",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "网页" },
+  "manageIn": { "Apple": "请在 App Store 中管理此订阅。", "Google": "请在 Google Play 中管理此订阅。", "Stripe": "请在网页上管理此订阅。" },
   "status": {
     "Active": "有效",
     "Grace": "宽限期",
     "Suspended": "已暂停",
     "Canceled": "已取消",
     "Expired": "已到期",
-    "Revoked": "已撤销"
+    "Revoked": "已撤销",
+    "Pending": "待处理",
+    "Refunded": "已退款"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const zh = {
     no: '否',
     openHint: '打开详情',
     selectItem: '选择一项以在此查看',
+    previousPage: '上一页',
+    nextPage: '下一页',
     close: '关闭',
   },
   connection: {
@@ -381,7 +386,7 @@ export const zh = {
       ReviewPredictions: '复核预测',
       Predict: '预测',
       Suggest: '建议',
-      ComposeRunBriefing: '撰写简报',
+      ComposeBriefing: '撰写简报',
       Notify: '通知',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const zh = {
       mobile: '移动应用',
       customEndpoints: '您自己的模型密钥',
       pinned: '置顶的简报',
+      customTopics: '自定义主题',
+      systemSubscriptions: '系统订阅',
+      customResearch: '自定义研究',
+      oneTimeResearch: '一次性研究',
+      catalogFreeOnly: '仅免费目录',
+      catalogAudio: '共享目录音频',
+      personalConnections: '个人服务商连接',
+      audioDaily: '每日生成音频',
     },
     upcoming: '即将生效',
     period: '{from} 至 {to}',
@@ -1608,6 +1621,7 @@ export const zh = {
     done: '您的账户已计划删除。请查收确认电子邮件。',
     notAvailable: '在应用中删除账户将在后续服务器更新中提供。您现在可以在网页上申请删除。',
     web: '在网页上删除',
+    billingNotice: '删除帐户会停止 Stripe 和 Google 续订。请在 App Store 设置中取消 Apple 订阅，以停止未来扣款。重新登录不会恢复已取消的订阅。',
   },
   export: {
     title: '导出数据',
@@ -1696,7 +1710,7 @@ export const zh = {
     skippedMember: '在管理员完成设置之前，研究无法使用。',
     skippedReview: '查看缺少什么',
     state: { Ready: '就绪', Missing: '缺失', Unverified: '未验证', Failed: '失败' },
-    kind: { Model: '模型', Search: '搜索', Embeddings: '嵌入', Email: '电子邮件' },
+    kind: { Model: '模型', Search: '搜索', Embeddings: '嵌入', Email: '电子邮件', Speech: '语音合成' },
   },
   share: {
     open: '分享公开链接',

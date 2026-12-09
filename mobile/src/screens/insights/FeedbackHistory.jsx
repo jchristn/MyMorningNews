@@ -80,9 +80,9 @@ export function FeedbackHistory() {
           return (
             <Card key={item.id} testID={'history-' + item.id}>
               <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
-                <Badge label={t('mobile.insights.feedback.targets.' + item.targetType, { defaultValue: item.targetType })} />
+                <Badge label={t('mobile.insights.feedback.targets.' + item.targetType)} />
                 <Badge label={action ? t('mobile.feedback.actions.' + actionKey(action)) : t('mobile.insights.history.reasonOnly')} tone="primary" />
-                <Badge label={t('mobile.insights.feedback.channels.' + item.channel, { defaultValue: item.channel })} />
+                <Badge label={t('mobile.insights.feedback.channels.' + item.channel)} />
               </View>
               {item.reason ? <T selectable>{item.reason}</T> : <T variant="small">{t('mobile.insights.history.noReason')}</T>}
               <T variant="small">{formatDateTime(item.createdUtc, i18n.language)}</T>

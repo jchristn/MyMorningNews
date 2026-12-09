@@ -97,7 +97,6 @@ export const pt = {
   "nonBilled": "Seu plano atribuído não exige assinatura.",
   "verifying": "Verificando o pagamento. O acesso muda após a confirmação do provedor.",
   "manage": "Gerenciar assinatura",
-  "manageStore": "Gerencie esta assinatura em {provider}.",
   "signupOffer": "Sua oferta de cadastro",
   "discount": "{percent}% de desconto nas ofertas elegíveis. Condições finais no pagamento.",
   "interval": "Período de cobrança",
@@ -155,13 +154,17 @@ export const pt = {
   "verifying": "Verificando sua compra com o servidor.",
   "verified": "Compra verificada. Seu plano foi atualizado.",
   "empty": "Nenhuma compra ativa correspondente encontrada.",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "Web" },
+  "manageIn": { "Apple": "Gerencie esta assinatura na App Store.", "Google": "Gerencie esta assinatura no Google Play.", "Stripe": "Gerencie esta assinatura na web." },
   "status": {
     "Active": "Ativa",
     "Grace": "Período de tolerância",
     "Suspended": "Suspensa",
     "Canceled": "Cancelada",
     "Expired": "Expirada",
-    "Revoked": "Revogada"
+    "Revoked": "Revogada",
+    "Pending": "Pendente",
+    "Refunded": "Reembolsada"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const pt = {
     no: 'Não',
     openHint: 'Abre os detalhes',
     selectItem: 'Selecione um item para vê-lo aqui',
+    previousPage: 'Anterior',
+    nextPage: 'Próxima',
     close: 'Fechar',
   },
   connection: {
@@ -381,7 +386,7 @@ export const pt = {
       ReviewPredictions: 'Revisar previsões',
       Predict: 'Prever',
       Suggest: 'Sugerir',
-      ComposeRunBriefing: 'Compor boletim',
+      ComposeBriefing: 'Compor boletim',
       Notify: 'Notificar',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const pt = {
       mobile: 'App para celular',
       customEndpoints: 'Suas próprias chaves de modelo',
       pinned: 'Boletins fixados',
+      customTopics: 'Tópicos próprios',
+      systemSubscriptions: 'Assinaturas do sistema',
+      customResearch: 'Pesquisa personalizada',
+      oneTimeResearch: 'Pesquisa avulsa',
+      catalogFreeOnly: 'Apenas catálogo gratuito',
+      catalogAudio: 'Áudio compartilhado do catálogo',
+      personalConnections: 'Conexões pessoais',
+      audioDaily: 'Áudio gerado por dia',
     },
     upcoming: 'Em breve',
     period: '{from} a {to}',
@@ -1608,6 +1621,7 @@ export const pt = {
     done: 'Sua conta está programada para exclusão. Verifique seu e-mail para a confirmação.',
     notAvailable: 'Excluir sua conta pelo app chega em uma atualização futura do servidor. Você já pode solicitar a exclusão na web.',
     web: 'Excluir na web',
+    billingNotice: 'Excluir sua conta interrompe as renovações do Stripe e Google. Cancele as assinaturas Apple nos ajustes da App Store para evitar novas cobranças. Entrar novamente não reativa uma assinatura cancelada.',
   },
   export: {
     title: 'Exportar dados',
@@ -1696,7 +1710,7 @@ export const pt = {
     skippedMember: 'A pesquisa não funcionará até um administrador concluir a configuração.',
     skippedReview: 'Ver o que falta',
     state: { Ready: 'Pronto', Missing: 'Ausente', Unverified: 'Não verificado', Failed: 'Com falha' },
-    kind: { Model: 'Modelo', Search: 'Pesquisa', Embeddings: 'Embeddings', Email: 'E-mail' },
+    kind: { Model: 'Modelo', Search: 'Pesquisa', Embeddings: 'Embeddings', Email: 'E-mail', Speech: 'Fala' },
   },
   share: {
     open: 'Compartilhar um link público',

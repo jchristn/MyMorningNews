@@ -21,6 +21,7 @@ export function featureValue(row, t, locale) {
   if (!Number.isFinite(n)) return row.value;
   if (row.kind === 'cost') return formatCost(n, locale);
   if (row.kind === 'minutes') return t('mobile.plan.minutes', { count: n });
+  if (row.kind === 'seconds') return t('mobile.plan.minutes', { count: Math.round(n / 60) });
   return formatNumber(n, locale);
 }
 
@@ -158,7 +159,7 @@ export function PlanSection() {
             <SectionHeader title={t('mobile.plan.limits')} />
             <Card testID="plan-features">
               {planFeatureRows(data.features).filter(row => row.key !== 'topics.max' || data.features['customTopics.max'] === undefined).map((row) => (
-                <KeyValue key={row.key} label={row.label ? t('mobile.plan.features.' + row.label) : t('plans.featureNames.' + row.key.replaceAll('.', '_'), { defaultValue: row.key })} value={featureValue(row, t, i18n.language)} />
+                <KeyValue key={row.key} label={t('mobile.plan.features.' + row.label)} value={featureValue(row, t, i18n.language)} />
               ))}
             </Card>
             {Array.isArray(data.upcoming) && data.upcoming.length ? (

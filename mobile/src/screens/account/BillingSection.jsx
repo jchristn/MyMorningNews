@@ -8,6 +8,21 @@ import { Banner, Button, Card, Choice, Screen, T } from '@/components/ui';
 import { useServer } from '@/state/ServerContext';
 import { spacing } from '@/theme/palette';
 
+/** Billing providers the app can name, as the server spells them. */
+const BILLING_PROVIDERS = ['Apple', 'Google', 'Stripe'];
+/** Subscription statuses the app can name. */
+const SUBSCRIPTION_STATUSES = ['Active', 'Grace', 'Suspended', 'Canceled', 'Expired', 'Revoked', 'Pending', 'Refunded'];
+
+/** The store a subscription was bought in (App Store, Google Play, Web), or null for one the app cannot name. */
+function providerName(provider, t) {
+  return BILLING_PROVIDERS.includes(provider) ? t('mobile.nativeBilling.providers.' + provider) : null;
+}
+
+/** A subscription's status in words, or null for one the app cannot name. */
+function statusName(status, t) {
+  return SUBSCRIPTION_STATUSES.includes(status) ? t('mobile.nativeBilling.status.' + status) : null;
+}
+
 /** Native purchases, restore and store management. Access and usage always come from the server. */
 export function BillingSection() {
   const { t } = useTranslation();
@@ -29,8 +44,8 @@ export function BillingSection() {
     {data ? <>
       <Card><T variant="title">{data.plan?.plan?.name}</T>{!data.plan?.subscriptionRequired ? <T variant="muted">{b('nonBilled')}</T> : null}</Card>
       {data.subscriptions?.map(sub => <Card key={sub.id}>
-        <T>{sub.provider} · {t('mobile.nativeBilling.status.' + sub.status, { defaultValue: sub.status })}</T>
-        {sub.provider === nativeProvider ? <Button kind="secondary" title={b('manage')} disabled={status !== 'ready'} onPress={() => void perform(billing.manage)} /> : <T variant="small">{t('mobile.billing.manageStore', { provider: sub.provider })}</T>}
+        <T>{[providerName(sub.provider, t), statusName(sub.status, t)].filter(Boolean).join(' · ')}</T>
+        {sub.provider === nativeProvider ? <Button kind="secondary" title={b('manage')} disabled={status !== 'ready'} onPress={() => void perform(billing.manage)} /> : (BILLING_PROVIDERS.includes(sub.provider) ? <T variant="small">{t('mobile.nativeBilling.manageIn.' + sub.provider)}</T> : null)}
       </Card>)}
       {event && event.kind !== 'cancelled' ? <Banner kind={event.kind === 'error' ? 'danger' : event.kind === 'verified' ? 'success' : 'info'} testID="billing-event">
         {event.kind === 'error' ? event.error?.message : t('mobile.nativeBilling.' + (event.kind === 'webCheckout' ? 'webCheckoutOpened' : event.kind))}

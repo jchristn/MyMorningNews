@@ -101,7 +101,6 @@ export const en = {
   "nonBilled": "No subscription is required for your assigned plan.",
   "verifying": "Checking payment status. Access updates only after provider verification.",
   "manage": "Manage subscription",
-  "manageStore": "Manage this subscription in {provider}.",
   "signupOffer": "Your signup offer",
   "discount": "{percent}% off eligible offers. Final terms appear at checkout.",
   "interval": "Billing interval",
@@ -159,13 +158,17 @@ export const en = {
   "verifying": "Verifying your purchase with the server.",
   "verified": "Purchase verified. Your plan has been refreshed.",
   "empty": "No matching active purchases were found.",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "Web" },
+  "manageIn": { "Apple": "Manage this subscription in the App Store.", "Google": "Manage this subscription in Google Play.", "Stripe": "Manage this subscription on the web." },
   "status": {
     "Active": "Active",
     "Grace": "Grace period",
     "Suspended": "Suspended",
     "Canceled": "Canceled",
     "Expired": "Expired",
-    "Revoked": "Revoked"
+    "Revoked": "Revoked",
+    "Pending": "Pending",
+    "Refunded": "Refunded"
   }
 },
   catalog: {
@@ -206,6 +209,8 @@ export const en = {
     no: 'No',
     openHint: 'Opens the details',
     selectItem: 'Select an item to see it here',
+    previousPage: 'Previous',
+    nextPage: 'Next',
     close: 'Close',
   },
   connection: {
@@ -307,7 +312,7 @@ export const en = {
       ReviewPredictions: 'Review predictions',
       Predict: 'Predict',
       Suggest: 'Suggest',
-      ComposeRunBriefing: 'Compose briefing',
+      ComposeBriefing: 'Compose briefing',
       Notify: 'Notify',
     },
     stageStatus: { Pending: 'Pending', Running: 'Running', Succeeded: 'Succeeded', Failed: 'Failed', Skipped: 'Skipped' },
@@ -1219,6 +1224,14 @@ export const en = {
       mobile: 'Mobile app',
       customEndpoints: 'Your own model keys',
       pinned: 'Pinned briefings',
+      customTopics: 'Custom topics',
+      systemSubscriptions: 'System briefing subscriptions',
+      customResearch: 'Custom research',
+      oneTimeResearch: 'One-time reports',
+      catalogFreeOnly: 'Free system briefings only',
+      catalogAudio: 'System briefing audio',
+      personalConnections: 'Your own AI provider accounts',
+      audioDaily: 'Generated audio per day',
     },
     upcoming: 'Coming up',
     period: '{from} to {to}',
@@ -1373,6 +1386,7 @@ export const en = {
     done: 'Your account is scheduled for deletion. Check your email for the confirmation.',
     notAvailable: 'Deleting your account from the app arrives in a later server update. You can request deletion on the web now.',
     web: 'Delete on the web',
+    billingNotice: 'Deleting your account stops Stripe and Google renewals. Cancel Apple subscriptions in App Store settings to stop future charges. Signing back in does not restart a canceled subscription.',
   },
   export: {
     title: 'Export data',
@@ -1461,7 +1475,7 @@ export const en = {
     skippedMember: 'Research will not work until an administrator finishes setup.',
     skippedReview: 'See what is missing',
     state: { Ready: 'Ready', Missing: 'Missing', Unverified: 'Not verified', Failed: 'Failed' },
-    kind: { Model: 'Model', Search: 'Search', Embeddings: 'Embeddings', Email: 'Email' },
+    kind: { Model: 'Model', Search: 'Search', Embeddings: 'Embeddings', Email: 'Email', Speech: 'Speech' },
   },
   share: {
     open: 'Share a public link',

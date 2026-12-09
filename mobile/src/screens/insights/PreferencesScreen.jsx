@@ -74,8 +74,8 @@ function PreferenceCard({ pref, topicName, onChanged, onRemoved }) {
       title={pref.statement}
       testID={'preference-' + pref.id}
       badges={[
-        { label: t('mobile.preferences.statuses.' + pref.status, { defaultValue: pref.status }), tone: PREFERENCE_STATUS_TONES[pref.status] || 'neutral' },
-        { label: t('mobile.preferences.kinds.' + pref.kind, { defaultValue: pref.kind }), tone: 'neutral' },
+        { label: t('mobile.preferences.statuses.' + pref.status), tone: PREFERENCE_STATUS_TONES[pref.status] || 'neutral' },
+        { label: t('mobile.preferences.kinds.' + pref.kind), tone: 'neutral' },
         { label: pref.origin === 'User' ? t('mobile.preferences.yours') : t('mobile.preferences.learned'), tone: 'neutral' },
       ]}
       lines={[

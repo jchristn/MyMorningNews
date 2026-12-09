@@ -163,7 +163,7 @@ export function RelevanceScreen() {
   const labelWithCount = (row, label) => t('mobile.insights.withCount', { label: label || row.label || row.key, count: row.count });
   const groups = [
     { key: 'byTopic', title: t('mobile.insights.relevance.byTopic'), labelFor: (row) => labelWithCount(row) },
-    { key: 'byTier', title: t('mobile.insights.relevance.byTier'), labelFor: (row) => labelWithCount(row, t('mobile.enums.tier.' + row.key, { defaultValue: row.key })) },
+    { key: 'byTier', title: t('mobile.insights.relevance.byTier'), labelFor: (row) => labelWithCount(row, t('mobile.enums.tier.' + row.key)) },
     { key: 'byDimension', title: t('mobile.insights.relevance.byDimension'), labelFor: (row) => labelWithCount(row) },
     { key: 'byDomain', title: t('mobile.insights.relevance.byDomain'), labelFor: (row) => labelWithCount(row), limit: 10 },
   ];
@@ -287,8 +287,8 @@ export function FeedbackInsightsScreen() {
   const reasons = useReport('reasons', days);
   const suggestions = useReport('suggestions', days);
   const r = report.data || {};
-  const channels = breakdownChartRows(r.byChannel, { metric: 'count', labelFor: (row) => t('mobile.insights.feedback.channels.' + row.key, { defaultValue: row.key }) });
-  const targets = breakdownChartRows(r.byTargetType, { metric: 'count', labelFor: (row) => t('mobile.insights.feedback.targets.' + row.key, { defaultValue: row.key }) });
+  const channels = breakdownChartRows(r.byChannel, { metric: 'count', labelFor: (row) => t('mobile.insights.feedback.channels.' + row.key) });
+  const targets = breakdownChartRows(r.byTargetType, { metric: 'count', labelFor: (row) => t('mobile.insights.feedback.targets.' + row.key) });
   const themes = reasonTotals(reasons.data).slice(0, 10);
   const s = suggestions.data || {};
   const outcomes = SUGGESTION_OUTCOMES.map((k) => ({ label: t('mobile.insights.suggestions.' + k), value: Number(s[k]) || 0 }));

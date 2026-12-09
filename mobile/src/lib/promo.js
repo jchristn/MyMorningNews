@@ -34,14 +34,14 @@ export function promoReason(error) {
 
 /** Plan features in display order: the entitlement key and the catalog key of its label (mobile.plan.features.*). */
 export const PLAN_FEATURES = Object.freeze([
-  { key: 'customTopics.max', label: null, kind: 'count' },
-  { key: 'systemSubscriptions.max', label: null, kind: 'count' },
-  { key: 'audio.dailySeconds.max', label: null, kind: 'count' },
-  { key: 'customResearch.enabled', label: null, kind: 'flag' },
-  { key: 'oneTimeResearch.enabled', label: null, kind: 'flag' },
-  { key: 'catalog.freeOnly', label: null, kind: 'flag' },
-  { key: 'catalog.audio.enabled', label: null, kind: 'flag' },
-  { key: 'models.personalConnections.enabled', label: null, kind: 'flag' },
+  { key: 'customTopics.max', label: 'customTopics', kind: 'count' },
+  { key: 'systemSubscriptions.max', label: 'systemSubscriptions', kind: 'count' },
+  { key: 'audio.dailySeconds.max', label: 'audioDaily', kind: 'seconds' },
+  { key: 'customResearch.enabled', label: 'customResearch', kind: 'flag' },
+  { key: 'oneTimeResearch.enabled', label: 'oneTimeResearch', kind: 'flag' },
+  { key: 'catalog.freeOnly', label: 'catalogFreeOnly', kind: 'flag' },
+  { key: 'catalog.audio.enabled', label: 'catalogAudio', kind: 'flag' },
+  { key: 'models.personalConnections.enabled', label: 'personalConnections', kind: 'flag' },
   { key: 'usage.monthlyCostUsd.max', label: 'monthlyCost', kind: 'cost' },
   { key: 'topics.max', label: 'topics', kind: 'count' },
   { key: 'runs.daily.max', label: 'dailyRuns', kind: 'count' },
@@ -55,17 +55,13 @@ export const PLAN_FEATURES = Object.freeze([
 ]);
 
 /**
- * Rows for a plan's features: the known ones in PLAN_FEATURES order with their kind, then any others by key.
- * Each row is `{ key, label | null, kind, value }`; `value` is the raw string, `unlimited` stays as is.
+ * Rows for a plan's features, in PLAN_FEATURES order. Each row is `{ key, label, kind, value }`, where `label` names
+ * a `mobile.plan.features.*` string and `value` is the raw string (`unlimited` stays as is). A feature the app has no
+ * label for (one a newer server added) is left out rather than shown by its internal key.
  */
 export function planFeatureRows(features) {
   const values = features && typeof features === 'object' ? features : {};
-  const known = PLAN_FEATURES.filter((f) => values[f.key] !== undefined).map((f) => ({ key: f.key, label: f.label, kind: f.kind, value: String(values[f.key]) }));
-  const extra = Object.keys(values)
-    .filter((k) => !PLAN_FEATURES.some((f) => f.key === k))
-    .sort()
-    .map((k) => ({ key: k, label: null, kind: 'text', value: String(values[k]) }));
-  return [...known, ...extra];
+  return PLAN_FEATURES.filter((f) => values[f.key] !== undefined).map((f) => ({ key: f.key, label: f.label, kind: f.kind, value: String(values[f.key]) }));
 }
 
 /** True when a feature value means "no limit". */

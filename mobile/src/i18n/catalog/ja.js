@@ -97,7 +97,6 @@ export const ja = {
   "nonBilled": "割り当てられたプランにサブスクリプションは不要です。",
   "verifying": "支払いを確認しています。サービス側の検証後にアクセスが更新されます。",
   "manage": "サブスクリプションを管理",
-  "manageStore": "このサブスクリプションは{provider}で管理してください。",
   "signupOffer": "登録特典",
   "discount": "対象のオファーが{percent}%割引。最終条件は決済時に表示されます。",
   "interval": "請求期間",
@@ -155,13 +154,17 @@ export const ja = {
   "verifying": "サーバーで購入を確認しています。",
   "verified": "購入を確認し、プランを更新しました。",
   "empty": "該当する有効な購入が見つかりませんでした。",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "ウェブ" },
+  "manageIn": { "Apple": "このサブスクリプションはApp Storeで管理してください。", "Google": "このサブスクリプションはGoogle Playで管理してください。", "Stripe": "このサブスクリプションはウェブで管理してください。" },
   "status": {
     "Active": "有効",
     "Grace": "猶予期間",
     "Suspended": "停止中",
     "Canceled": "キャンセル済み",
     "Expired": "期限切れ",
-    "Revoked": "取り消し済み"
+    "Revoked": "取り消し済み",
+    "Pending": "保留中",
+    "Refunded": "返金済み"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const ja = {
     no: 'いいえ',
     openHint: '詳細を開きます',
     selectItem: '項目を選択するとここに表示されます',
+    previousPage: '前へ',
+    nextPage: '次へ',
     close: '閉じる',
   },
   connection: {
@@ -381,7 +386,7 @@ export const ja = {
       ReviewPredictions: '予測の見直し',
       Predict: '予測',
       Suggest: '提案',
-      ComposeRunBriefing: 'ブリーフィングの作成',
+      ComposeBriefing: 'ブリーフィングの作成',
       Notify: '通知',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const ja = {
       mobile: 'モバイルアプリ',
       customEndpoints: '独自のモデルキー',
       pinned: 'ピン留めしたブリーフィング',
+      customTopics: 'カスタムトピック',
+      systemSubscriptions: 'システム購読',
+      customResearch: 'カスタム調査',
+      oneTimeResearch: '単発調査',
+      catalogFreeOnly: '無料対象カタログのみ',
+      catalogAudio: '共有カタログ音声',
+      personalConnections: '個人プロバイダー接続',
+      audioDaily: '1日あたりの生成音声',
     },
     upcoming: '今後の予定',
     period: '{from} から {to}',
@@ -1608,6 +1621,7 @@ export const ja = {
     done: 'アカウントの削除が予定されました。確認メールをご確認ください。',
     notAvailable: 'アプリからのアカウント削除は今後のサーバー更新で利用可能になります。現在は Web で削除をリクエストできます。',
     web: 'Web で削除',
+    billingNotice: 'アカウントを削除すると、StripeとGoogleの更新が停止します。今後の請求を止めるには、App Storeの設定でAppleのサブスクリプションを解約してください。再度サインインしても解約した契約は再開されません。',
   },
   export: {
     title: 'データをエクスポート',
@@ -1696,7 +1710,7 @@ export const ja = {
     skippedMember: '管理者がセットアップを完了するまで、リサーチは使えません。',
     skippedReview: '不足している項目を見る',
     state: { Ready: '準備完了', Missing: '未設定', Unverified: '未検証', Failed: '失敗' },
-    kind: { Model: 'モデル', Search: '検索', Embeddings: '埋め込み', Email: 'メール' },
+    kind: { Model: 'モデル', Search: '検索', Embeddings: '埋め込み', Email: 'メール', Speech: '音声合成' },
   },
   share: {
     open: '公開リンクを共有',

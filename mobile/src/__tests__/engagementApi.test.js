@@ -97,16 +97,17 @@ describe('promotional codes', () => {
     expect(promoReason(new Error('x'))).toBeNull();
   });
 
-  it('lists plan features in order with values for display', () => {
-    const rows = planFeatureRows({ 'topics.max': '5', 'x.custom': 'on', 'usage.monthlyCostUsd.max': '5.00', 'audio.enabled': 'true', 'runs.daily.max': 'unlimited', 'schedule.minIntervalMinutes': '360' });
-    expect(rows.map((r) => r.key)).toEqual(['usage.monthlyCostUsd.max', 'topics.max', 'runs.daily.max', 'schedule.minIntervalMinutes', 'audio.enabled', 'x.custom']);
+  it('lists labeled plan features in order with values for display, leaving out ones the app cannot name', () => {
+    const rows = planFeatureRows({ 'topics.max': '5', 'x.custom': 'on', 'usage.monthlyCostUsd.max': '5.00', 'audio.enabled': 'true', 'runs.daily.max': 'unlimited', 'schedule.minIntervalMinutes': '360', 'audio.dailySeconds.max': '1800' });
+    expect(rows.map((r) => r.key)).toEqual(['audio.dailySeconds.max', 'usage.monthlyCostUsd.max', 'topics.max', 'runs.daily.max', 'schedule.minIntervalMinutes', 'audio.enabled']);
+    expect(rows.every((r) => typeof r.label === 'string' && r.label.length > 0)).toBe(true);
     const t = (k, o) => (o && o.count !== undefined ? k + ':' + o.count : k);
-    expect(featureValue(rows[0], t, 'en')).toBe('$5.00');
-    expect(featureValue(rows[1], t, 'en')).toBe('5');
-    expect(featureValue(rows[2], t, 'en')).toBe('mobile.plan.unlimited');
-    expect(featureValue(rows[3], t, 'en')).toBe('mobile.plan.minutes:360');
-    expect(featureValue(rows[4], t, 'en')).toBe('mobile.common.yes');
-    expect(featureValue(rows[5], t, 'en')).toBe('on');
+    expect(featureValue(rows[0], t, 'en')).toBe('mobile.plan.minutes:30');
+    expect(featureValue(rows[1], t, 'en')).toBe('$5.00');
+    expect(featureValue(rows[2], t, 'en')).toBe('5');
+    expect(featureValue(rows[3], t, 'en')).toBe('mobile.plan.unlimited');
+    expect(featureValue(rows[4], t, 'en')).toBe('mobile.plan.minutes:360');
+    expect(featureValue(rows[5], t, 'en')).toBe('mobile.common.yes');
     expect(isUnlimited(' Unlimited ')).toBe(true);
   });
 

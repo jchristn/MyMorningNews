@@ -97,7 +97,6 @@ export const de = {
   "nonBilled": "Ihr zugewiesener Tarif erfordert kein Abonnement.",
   "verifying": "Zahlung wird geprüft. Zugang wird erst nach Anbieterbestätigung aktualisiert.",
   "manage": "Abonnement verwalten",
-  "manageStore": "Dieses Abonnement in {provider} verwalten.",
   "signupOffer": "Ihr Anmeldeangebot",
   "discount": "{percent}% Rabatt auf berechtigte Angebote. Endgültige Bedingungen beim Bezahlen.",
   "interval": "Abrechnungszeitraum",
@@ -155,13 +154,17 @@ export const de = {
   "verifying": "Kauf wird beim Server geprüft.",
   "verified": "Kauf bestätigt. Ihr Tarif wurde aktualisiert.",
   "empty": "Keine passenden aktiven Käufe gefunden.",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "Web" },
+  "manageIn": { "Apple": "Dieses Abonnement im App Store verwalten.", "Google": "Dieses Abonnement in Google Play verwalten.", "Stripe": "Dieses Abonnement im Web verwalten." },
   "status": {
     "Active": "Aktiv",
     "Grace": "Nachfrist",
     "Suspended": "Ausgesetzt",
     "Canceled": "Gekündigt",
     "Expired": "Abgelaufen",
-    "Revoked": "Widerrufen"
+    "Revoked": "Widerrufen",
+    "Pending": "Ausstehend",
+    "Refunded": "Erstattet"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const de = {
     no: 'Nein',
     openHint: 'Öffnet die Details',
     selectItem: 'Wählen Sie ein Element aus, um es hier anzuzeigen',
+    previousPage: 'Zurück',
+    nextPage: 'Weiter',
     close: 'Schließen',
   },
   connection: {
@@ -381,7 +386,7 @@ export const de = {
       ReviewPredictions: 'Prognosen prüfen',
       Predict: 'Prognostizieren',
       Suggest: 'Vorschlagen',
-      ComposeRunBriefing: 'Briefing erstellen',
+      ComposeBriefing: 'Briefing erstellen',
       Notify: 'Benachrichtigen',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const de = {
       mobile: 'Mobile App',
       customEndpoints: 'Eigene Modellschlüssel',
       pinned: 'Angeheftete Briefings',
+      customTopics: 'Eigene Themen',
+      systemSubscriptions: 'System-Abonnements',
+      customResearch: 'Eigene Recherche',
+      oneTimeResearch: 'Einmalige Recherche',
+      catalogFreeOnly: 'Nur kostenloser Katalog',
+      catalogAudio: 'Geteiltes Katalog-Audio',
+      personalConnections: 'Eigene Anbieter-Verbindungen',
+      audioDaily: 'Erzeugtes Audio pro Tag',
     },
     upcoming: 'Demnächst',
     period: '{from} bis {to}',
@@ -1608,6 +1621,7 @@ export const de = {
     done: 'Ihr Konto ist zur Löschung vorgemerkt. Die Bestätigung finden Sie in Ihren E-Mails.',
     notAvailable: 'Das Löschen Ihres Kontos in der App kommt mit einem späteren Server-Update. Sie können die Löschung jetzt im Web beantragen.',
     web: 'Im Web löschen',
+    billingNotice: 'Das Löschen des Kontos stoppt Verlängerungen bei Stripe und Google. Kündige Apple-Abonnements in den App-Store-Einstellungen, um weitere Abbuchungen zu verhindern. Erneutes Anmelden aktiviert gekündigte Abonnements nicht wieder.',
   },
   export: {
     title: 'Daten exportieren',
@@ -1696,7 +1710,7 @@ export const de = {
     skippedMember: 'Die Recherche funktioniert erst, wenn ein Administrator die Einrichtung abgeschlossen hat.',
     skippedReview: 'Anzeigen, was fehlt',
     state: { Ready: 'Bereit', Missing: 'Fehlt', Unverified: 'Nicht geprüft', Failed: 'Fehlgeschlagen' },
-    kind: { Model: 'Modell', Search: 'Suche', Embeddings: 'Embeddings', Email: 'E-Mail' },
+    kind: { Model: 'Modell', Search: 'Suche', Embeddings: 'Embeddings', Email: 'E-Mail', Speech: 'Sprachausgabe' },
   },
   share: {
     open: 'Öffentlichen Link teilen',

@@ -61,8 +61,8 @@ export function CatalogScreen() {
           <T>{entry.description}</T>
           <T variant="small">{[entry.category, entry.language, t(entry.eligible && !entry.suspended ? 'mobile.catalog.included' : 'mobile.catalog.restricted')].filter(Boolean).join(' · ')}</T>
           {entry.subscribed && !entry.suspended ? <>
-            <SwitchRow title={t('notifications.channels.Email')} value={entry.emailEnabled ?? true} disabled={Boolean(busy)} onValueChange={emailEnabled => void toggle(entry, { emailEnabled })} />
-            <SwitchRow title={t('notifications.channels.Push')} value={entry.pushEnabled ?? true} disabled={Boolean(busy)} onValueChange={pushEnabled => void toggle(entry, { pushEnabled })} />
+            <SwitchRow title={t('mobile.notify.channels.Email')} value={entry.emailEnabled ?? true} disabled={Boolean(busy)} onValueChange={emailEnabled => void toggle(entry, { emailEnabled })} />
+            <SwitchRow title={t('mobile.notify.channels.Push')} value={entry.pushEnabled ?? true} disabled={Boolean(busy)} onValueChange={pushEnabled => void toggle(entry, { pushEnabled })} />
           </> : null}
           <ButtonRow>
             <Button title={t(entry.subscribed ? 'mobile.catalog.unsubscribe' : 'mobile.catalog.subscribe')} kind={entry.subscribed ? 'secondary' : 'primary'} busy={busy === entry.id} disabled={Boolean(busy) || (!entry.eligible && !entry.subscribed)} onPress={() => void toggle(entry)} />
@@ -79,9 +79,9 @@ function CatalogPager({ page, totalPages, setPage }) {
   const { t } = useTranslation();
   if (!(totalPages > 1)) return null;
   return <ButtonRow>
-    <Button title={t('common.previousPage')} kind="secondary" disabled={page <= 1} onPress={() => setPage(page - 1)} />
+    <Button title={t('mobile.common.previousPage')} kind="secondary" disabled={page <= 1} onPress={() => setPage(page - 1)} />
     <T>{page} / {totalPages}</T>
-    <Button title={t('common.nextPage')} kind="secondary" disabled={page >= totalPages} onPress={() => setPage(page + 1)} />
+    <Button title={t('mobile.common.nextPage')} kind="secondary" disabled={page >= totalPages} onPress={() => setPage(page + 1)} />
   </ButtonRow>;
 }
 

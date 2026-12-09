@@ -97,7 +97,6 @@ export const fr = {
   "nonBilled": "Votre forfait attribué ne nécessite aucun abonnement.",
   "verifying": "Vérification du paiement. L’accès change après validation du fournisseur.",
   "manage": "Gérer l’abonnement",
-  "manageStore": "Gérez cet abonnement dans {provider}.",
   "signupOffer": "Votre offre d’inscription",
   "discount": "{percent}% de remise sur les offres éligibles. Conditions finales au paiement.",
   "interval": "Période de facturation",
@@ -155,13 +154,17 @@ export const fr = {
   "verifying": "Vérification de votre achat auprès du serveur.",
   "verified": "Achat vérifié. Votre forfait a été actualisé.",
   "empty": "Aucun achat actif correspondant trouvé.",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "Web" },
+  "manageIn": { "Apple": "Gérez cet abonnement dans l’App Store.", "Google": "Gérez cet abonnement dans Google Play.", "Stripe": "Gérez cet abonnement sur le web." },
   "status": {
     "Active": "Actif",
     "Grace": "Délai de grâce",
     "Suspended": "Suspendu",
     "Canceled": "Annulé",
     "Expired": "Expiré",
-    "Revoked": "Révoqué"
+    "Revoked": "Révoqué",
+    "Pending": "En attente",
+    "Refunded": "Remboursé"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const fr = {
     no: 'Non',
     openHint: 'Ouvre les détails',
     selectItem: 'Sélectionnez un élément pour l’afficher ici',
+    previousPage: 'Précédent',
+    nextPage: 'Suivant',
     close: 'Fermer',
   },
   connection: {
@@ -381,7 +386,7 @@ export const fr = {
       ReviewPredictions: 'Réviser les prédictions',
       Predict: 'Prédire',
       Suggest: 'Suggérer',
-      ComposeRunBriefing: 'Rédiger le briefing',
+      ComposeBriefing: 'Rédiger le briefing',
       Notify: 'Notifier',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const fr = {
       mobile: 'Application mobile',
       customEndpoints: 'Vos propres clés de modèle',
       pinned: 'Briefings épinglés',
+      customTopics: 'Sujets personnels',
+      systemSubscriptions: 'Abonnements système',
+      customResearch: 'Recherche personnalisée',
+      oneTimeResearch: 'Recherche ponctuelle',
+      catalogFreeOnly: 'Catalogue gratuit uniquement',
+      catalogAudio: 'Audio partagé du catalogue',
+      personalConnections: 'Connexions personnelles',
+      audioDaily: 'Audio généré par jour',
     },
     upcoming: 'À venir',
     period: 'Du {from} au {to}',
@@ -1608,6 +1621,7 @@ export const fr = {
     done: 'La suppression de votre compte est programmée. Consultez vos e-mails pour la confirmation.',
     notAvailable: 'La suppression du compte depuis l’application arrivera dans une prochaine mise à jour du serveur. Vous pouvez dès maintenant demander la suppression sur le web.',
     web: 'Supprimer sur le web',
+    billingNotice: 'La suppression du compte arrête les renouvellements Stripe et Google. Annulez les abonnements Apple dans les réglages de l’App Store pour éviter de nouveaux frais. Se reconnecter ne réactive pas un abonnement annulé.',
   },
   export: {
     title: 'Exporter les données',
@@ -1696,7 +1710,7 @@ export const fr = {
     skippedMember: 'La recherche ne fonctionnera pas tant qu’un administrateur n’aura pas terminé la configuration.',
     skippedReview: 'Voir ce qui manque',
     state: { Ready: 'Prêt', Missing: 'Manquant', Unverified: 'Non vérifié', Failed: 'En échec' },
-    kind: { Model: 'Modèle', Search: 'Recherche', Embeddings: 'Embeddings', Email: 'E-mail' },
+    kind: { Model: 'Modèle', Search: 'Recherche', Embeddings: 'Embeddings', Email: 'E-mail', Speech: 'Synthèse vocale' },
   },
   share: {
     open: 'Partager un lien public',

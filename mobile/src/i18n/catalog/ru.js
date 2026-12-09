@@ -97,7 +97,6 @@ export const ru = {
   "nonBilled": "Назначенный тариф не требует подписки.",
   "verifying": "Проверяем оплату. Доступ обновится после подтверждения провайдера.",
   "manage": "Управлять подпиской",
-  "manageStore": "Управляйте этой подпиской в {provider}.",
   "signupOffer": "Предложение при регистрации",
   "discount": "Скидка {percent}% на подходящие предложения. Итоговые условия при оплате.",
   "interval": "Период оплаты",
@@ -155,13 +154,17 @@ export const ru = {
   "verifying": "Проверяем покупку на сервере.",
   "verified": "Покупка проверена. Тариф обновлён.",
   "empty": "Подходящих активных покупок не найдено.",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "Веб" },
+  "manageIn": { "Apple": "Управляйте этой подпиской в App Store.", "Google": "Управляйте этой подпиской в Google Play.", "Stripe": "Управляйте этой подпиской на сайте." },
   "status": {
     "Active": "Активна",
     "Grace": "Льготный период",
     "Suspended": "Приостановлена",
     "Canceled": "Отменена",
     "Expired": "Истекла",
-    "Revoked": "Отозвана"
+    "Revoked": "Отозвана",
+    "Pending": "Ожидает",
+    "Refunded": "Возвращён"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const ru = {
     no: 'Нет',
     openHint: 'Открывает подробности',
     selectItem: 'Выберите элемент, чтобы увидеть его здесь',
+    previousPage: 'Назад',
+    nextPage: 'Далее',
     close: 'Закрыть',
   },
   connection: {
@@ -381,7 +386,7 @@ export const ru = {
       ReviewPredictions: 'Проверка прогнозов',
       Predict: 'Прогнозирование',
       Suggest: 'Предложения',
-      ComposeRunBriefing: 'Составление сводки',
+      ComposeBriefing: 'Составление сводки',
       Notify: 'Уведомление',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const ru = {
       mobile: 'Мобильное приложение',
       customEndpoints: 'Собственные ключи моделей',
       pinned: 'Закрепленные сводки',
+      customTopics: 'Свои темы',
+      systemSubscriptions: 'Системные подписки',
+      customResearch: 'Собственные исследования',
+      oneTimeResearch: 'Разовое исследование',
+      catalogFreeOnly: 'Только бесплатный каталог',
+      catalogAudio: 'Общее аудио каталога',
+      personalConnections: 'Личные подключения',
+      audioDaily: 'Создаваемое аудио в день',
     },
     upcoming: 'Предстоящее',
     period: 'С {from} по {to}',
@@ -1608,6 +1621,7 @@ export const ru = {
     done: 'Ваш аккаунт запланирован к удалению. Подтверждение отправлено вам на почту.',
     notAvailable: 'Удаление аккаунта из приложения появится в одном из следующих обновлений сервера. Сейчас можно запросить удаление в веб-версии.',
     web: 'Удалить в веб-версии',
+    billingNotice: 'Удаление аккаунта останавливает продление через Stripe и Google. Отмените подписки Apple в настройках App Store, чтобы прекратить списания. Повторный вход не возобновляет отменённую подписку.',
   },
   export: {
     title: 'Экспорт данных',
@@ -1696,7 +1710,7 @@ export const ru = {
     skippedMember: 'Исследования не будут работать, пока администратор не завершит настройку.',
     skippedReview: 'Посмотреть, чего не хватает',
     state: { Ready: 'Готово', Missing: 'Отсутствует', Unverified: 'Не проверено', Failed: 'Ошибка' },
-    kind: { Model: 'Модель', Search: 'Поиск', Embeddings: 'Эмбеддинги', Email: 'Почта' },
+    kind: { Model: 'Модель', Search: 'Поиск', Embeddings: 'Эмбеддинги', Email: 'Почта', Speech: 'Речь' },
   },
   share: {
     open: 'Поделиться публичной ссылкой',

@@ -193,7 +193,7 @@ export function NotificationsScreen() {
             {error ? <Banner kind="danger">{error.message || t('mobile.states.errorBody')}</Banner> : null}
             <Card>
               {items.map((n) => {
-                const kind = t('mobile.notify.kinds.' + n.kind, { defaultValue: n.kind });
+                const kind = t('mobile.notify.kinds.' + n.kind);
                 const when = formatDateTime(n.createdUtc, i18n.language);
                 return (
                   <View key={n.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>

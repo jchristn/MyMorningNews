@@ -5,6 +5,7 @@ import { I18nManager } from 'react-native';
 import { getLocales } from 'expo-localization';
 import { DEFAULT_LOCALE, intlLocale, isRtl, normalizeLocale } from './locales';
 import { buildResources } from './catalog';
+import { humanizeKey } from './humanize';
 
 /**
  * The layout direction the app launched with. `I18nManager.isRTL` reflects a `forceRTL` call at once, but the layout
@@ -43,6 +44,8 @@ export function initI18n(locale) {
         react: { useSuspense: false },
         returnNull: false,
         initAsync: false,
+        // A key the catalog lacks shows its default value, else readable words from the key, never the raw key.
+        parseMissingKeyHandler: (key, defaultValue) => (typeof defaultValue === 'string' && defaultValue.length ? defaultValue : humanizeKey(key)),
       });
   } else if (instance.language !== code) {
     void instance.changeLanguage(code);

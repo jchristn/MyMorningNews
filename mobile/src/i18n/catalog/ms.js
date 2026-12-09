@@ -97,7 +97,6 @@ export const ms = {
   "nonBilled": "Pelan yang ditetapkan tidak memerlukan langganan.",
   "verifying": "Menyemak pembayaran. Akses dikemas kini selepas pengesahan penyedia.",
   "manage": "Urus langganan",
-  "manageStore": "Urus langganan ini dalam {provider}.",
   "signupOffer": "Tawaran pendaftaran anda",
   "discount": "Diskaun {percent}% untuk tawaran layak. Syarat akhir dipaparkan semasa pembayaran.",
   "interval": "Tempoh pengebilan",
@@ -155,13 +154,17 @@ export const ms = {
   "verifying": "Mengesahkan pembelian dengan pelayan.",
   "verified": "Pembelian disahkan. Pelan anda dikemas kini.",
   "empty": "Tiada pembelian aktif yang sepadan ditemui.",
+  "providers": { "Apple": "App Store", "Google": "Google Play", "Stripe": "Web" },
+  "manageIn": { "Apple": "Urus langganan ini dalam App Store.", "Google": "Urus langganan ini dalam Google Play.", "Stripe": "Urus langganan ini di web." },
   "status": {
     "Active": "Aktif",
     "Grace": "Tempoh tangguh",
     "Suspended": "Digantung",
     "Canceled": "Dibatalkan",
     "Expired": "Tamat",
-    "Revoked": "Ditarik balik"
+    "Revoked": "Ditarik balik",
+    "Pending": "Belum selesai",
+    "Refunded": "Dibayar balik"
   }
 },
   catalog: {
@@ -204,6 +207,8 @@ export const ms = {
     no: 'Tidak',
     openHint: 'Membuka butiran',
     selectItem: 'Pilih item untuk melihatnya di sini',
+    previousPage: 'Sebelumnya',
+    nextPage: 'Seterusnya',
     close: 'Tutup',
   },
   connection: {
@@ -381,7 +386,7 @@ export const ms = {
       ReviewPredictions: 'Semak ramalan',
       Predict: 'Ramal',
       Suggest: 'Cadang',
-      ComposeRunBriefing: 'Susun taklimat',
+      ComposeBriefing: 'Susun taklimat',
       Notify: 'Maklumkan',
     },
     stageStatus: {
@@ -1445,6 +1450,14 @@ export const ms = {
       mobile: 'Aplikasi mudah alih',
       customEndpoints: 'Kunci model anda sendiri',
       pinned: 'Taklimat disemat',
+      customTopics: 'Topik sendiri',
+      systemSubscriptions: 'Langganan sistem',
+      customResearch: 'Penyelidikan sendiri',
+      oneTimeResearch: 'Penyelidikan sekali',
+      catalogFreeOnly: 'Katalog percuma sahaja',
+      catalogAudio: 'Audio katalog dikongsi',
+      personalConnections: 'Sambungan penyedia peribadi',
+      audioDaily: 'Audio dijana sehari',
     },
     upcoming: 'Akan datang',
     period: '{from} hingga {to}',
@@ -1608,6 +1621,7 @@ export const ms = {
     done: 'Akaun anda telah dijadualkan untuk dipadam. Semak e-mel anda untuk pengesahan.',
     notAvailable: 'Pemadaman akaun daripada aplikasi akan tiba dalam kemas kini pelayan yang akan datang. Anda boleh meminta pemadaman di web sekarang.',
     web: 'Padam di web',
+    billingNotice: 'Memadam akaun menghentikan pembaharuan Stripe dan Google. Batalkan langganan Apple dalam tetapan App Store untuk menghentikan caj seterusnya. Log masuk semula tidak mengaktifkan semula langganan yang dibatalkan.',
   },
   export: {
     title: 'Eksport data',
@@ -1696,7 +1710,7 @@ export const ms = {
     skippedMember: 'Penyelidikan tidak akan berfungsi sehingga pentadbir menyelesaikan persediaan.',
     skippedReview: 'Lihat apa yang belum ada',
     state: { Ready: 'Sedia', Missing: 'Tiada', Unverified: 'Belum disahkan', Failed: 'Gagal' },
-    kind: { Model: 'Model', Search: 'Carian', Embeddings: 'Embedding', Email: 'E-mel' },
+    kind: { Model: 'Model', Search: 'Carian', Embeddings: 'Embedding', Email: 'E-mel', Speech: 'Pertuturan' },
   },
   share: {
     open: 'Kongsi pautan awam',

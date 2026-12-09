@@ -157,7 +157,7 @@ function RunBody({ data, resource, busy, error, onCancel, t, locale }) {
           {ordered.map((s) => (
             <View key={s.id} style={{ gap: 2, paddingVertical: spacing.xs }} testID={'stage-' + s.stage}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' }}>
-                <T style={{ flex: 1, fontWeight: '600' }}>{t('mobile.enums.stage.' + s.stage, { defaultValue: s.stage })}</T>
+                <T style={{ flex: 1, fontWeight: '600' }}>{t('mobile.enums.stage.' + s.stage)}</T>
                 {top === s.stage ? <Badge label={t('mobile.runs.mostExpensive')} tone="primary" /> : null}
                 <Badge label={t('mobile.enums.stageStatus.' + s.status)} tone={STAGE_STATUS_TONES[s.status] || 'neutral'} />
               </View>
@@ -172,12 +172,12 @@ function RunBody({ data, resource, busy, error, onCancel, t, locale }) {
       )}
       {timed.length > 1 ? (
         <Card>
-          <HorizontalBarChart testID="stage-chart" rows={timed.map((s) => ({ label: t('mobile.enums.stage.' + s.stage, { defaultValue: s.stage }), value: s.durationMs }))} formatValue={(n) => formatDuration(n, locale)} accessibilityLabel={t('mobile.runs.stageChart')} />
+          <HorizontalBarChart testID="stage-chart" rows={timed.map((s) => ({ label: t('mobile.enums.stage.' + s.stage), value: s.durationMs }))} formatValue={(n) => formatDuration(n, locale)} accessibilityLabel={t('mobile.runs.stageChart')} />
         </Card>
       ) : null}
       {costed.length > 0 ? (
         <Card>
-          <HorizontalBarChart testID="stage-cost-chart" rows={costed.map((s) => ({ label: t('mobile.enums.stage.' + s.stage, { defaultValue: s.stage }), value: perStage.get(s.stage).estimatedCostUsd }))} formatValue={(n) => formatCost(n, locale)} accessibilityLabel={t('mobile.runs.stageCostChart')} />
+          <HorizontalBarChart testID="stage-cost-chart" rows={costed.map((s) => ({ label: t('mobile.enums.stage.' + s.stage), value: perStage.get(s.stage).estimatedCostUsd }))} formatValue={(n) => formatCost(n, locale)} accessibilityLabel={t('mobile.runs.stageCostChart')} />
         </Card>
       ) : null}
       {results.length ? (
@@ -185,7 +185,7 @@ function RunBody({ data, resource, busy, error, onCancel, t, locale }) {
           <SectionHeader title={t('mobile.runs.results', { count: results.length })} />
           <Card>
             {dispositionCounts(results).map((d) => (
-              <KeyValue key={d.disposition} label={t('mobile.enums.disposition.' + d.disposition, { defaultValue: d.disposition })} value={String(d.count)} />
+              <KeyValue key={d.disposition} label={t('mobile.enums.disposition.' + d.disposition)} value={String(d.count)} />
             ))}
           </Card>
         </>

@@ -57,6 +57,14 @@ OR EXISTS (SELECT 1 FROM catalogpublications WHERE ownertenantid=$1 AND topicid=
         }
 
         /// <inheritdoc />
+        public async Task<bool> IsOwnerTenantAsync(string tenantId, CancellationToken token = default)
+        {
+            ArgumentNullException.ThrowIfNull(tenantId);
+            List<bool> rows = await QueryAsync("SELECT EXISTS (SELECT 1 FROM catalogowner WHERE tenantid=$1)", r => r.GetBoolean(0), token, tenantId).ConfigureAwait(false);
+            return rows[0];
+        }
+
+        /// <inheritdoc />
         public async Task<User> EnsureOwnerAsync(CancellationToken token = default)
         {
             string tenantId = IdGenerator.GenerateTenantId();

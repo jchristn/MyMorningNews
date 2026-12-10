@@ -81,9 +81,35 @@ namespace MyMorningNews.Core.Settings
             set { _MaxAttempts = Math.Clamp(value, 1, 6); }
         }
 
+        /// <summary>
+        /// Most SearXNG requests in flight at once across the whole server. SearXNG scrapes public engines that rate
+        /// limit and block bursts, so scheduled runs that start together are queued here. Default 2. Minimum 1,
+        /// maximum 32.
+        /// </summary>
+        [Setting(Description = "SearXNG requests in flight at once across the server.", Minimum = 1, Maximum = 32)]
+        public int SearxngMaxConcurrent
+        {
+            get { return _SearxngMaxConcurrent; }
+            set { _SearxngMaxConcurrent = Math.Clamp(value, 1, 32); }
+        }
+
+        /// <summary>
+        /// Minimum gap between the starts of two SearXNG requests across the whole server, in milliseconds. Default
+        /// 1500. Minimum 0, maximum 60000.
+        /// </summary>
+        [Setting(Description = "Gap between SearXNG requests across the server in milliseconds.", Minimum = 0, Maximum = 60000)]
+        public int SearxngMinIntervalMs
+        {
+            get { return _SearxngMinIntervalMs; }
+            set { _SearxngMinIntervalMs = Math.Clamp(value, 0, 60000); }
+        }
+
         #endregion
 
         #region Private-Members
+
+        private int _SearxngMaxConcurrent = 2;
+        private int _SearxngMinIntervalMs = 1500;
 
         private int _MaxAttempts = 3;
         private int _FetchTimeoutMs = 20000;

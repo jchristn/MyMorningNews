@@ -21,7 +21,9 @@ namespace Test.Shared.Helpers
     /// GET requests other than /models return an RSS document (200), or 404 when the path contains "missing" (for source checks).
     /// GET .../flaky429/search answers 429 (Retry-After: 0) the first time each URL is seen, then the normal search results;
     /// GET .../always503/search always answers 503 (search retry checks);
-    /// GET .../pipelinemissing/search returns only pages that answer 404 (a run that can read nothing new).
+    /// GET .../pipelinemissing/search returns only pages that answer 404 (a run that can read nothing new);
+    /// GET .../engineblocked/search returns no results with unresponsive engines (SearXNG rate limited or CAPTCHA);
+    /// GET .../noresults/search returns no results and no unresponsive engines (a real empty search).
     /// Requests whose system prompt contains "JSON Schema" receive the JSON answer as fenced text. Streaming requests receive SSE chunks
     /// (text or tool-call argument deltas split in two) and a final chunk with usage including cached and reasoning tokens.
     /// Thread safety: safe for concurrent requests.
@@ -256,6 +258,14 @@ namespace Test.Shared.Helpers
                         ? new[] { root + "/news/missing-1.html", root + "/news/missing-2.html" }
                         : new[] { root + "/news/a.html?utm_source=x", root + "/news/a.html", root + "/news/b.html", "https://blocked.test/x" };
                     await WriteAsync(ctx, 200, "{\"results\":[" + String.Join(",", urls.Select((u, i) => "{\"url\":\"" + u + "\",\"title\":\"Result " + i + "\",\"content\":\"Snippet.\",\"publishedDate\":\"" + DateTime.UtcNow.AddHours(-6).ToString("o") + "\"}")) + "]}").ConfigureAwait(false);
+                    return;
+                }
+
+                if (String.Equals(ctx.Request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/search", StringComparison.Ordinal) &&
+                    (path.Contains("/engineblocked/", StringComparison.Ordinal) || path.Contains("/noresults/", StringComparison.Ordinal)))
+                {
+                    bool blocked = path.Contains("/engineblocked/", StringComparison.Ordinal);
+                    await WriteAsync(ctx, 200, "{\"query\":\"q\",\"results\":[],\"unresponsive_engines\":" + (blocked ? "[[\"brave\",\"too many requests\"],[\"duckduckgo\",\"CAPTCHA\"]]" : "[]") + "}").ConfigureAwait(false);
                     return;
                 }
 

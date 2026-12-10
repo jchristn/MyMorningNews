@@ -35,7 +35,7 @@ namespace Test.Shared.Suites
                 Cases.Case(S, "FeedParser", "RSS and Atom items parse with dates, links, and plain-text summaries", FeedParserAsync, "fast"),
                 Cases.Case(S, "Defaults", "New tenants get SearXNG and RSS by default plus Hacker News and arXiv", DefaultsAsync),
                 Cases.Case(S, "Searxng", "SearXNG results are de-duplicated, domain-filtered, and dated", SearxngAsync),
-                Cases.Case(S, "TransientRetry", "A rate-limited search is retried after Retry-After; a provider that stays down fails after the configured attempts", TransientRetryAsync),
+                Cases.Case(S, "TransientRetry", "A rate-limited search is retried after Retry-After; a provider that stays down fails after the configured attempts; blocked SearXNG engines fail instead of returning nothing", TransientRetryAsync),
                 Cases.Case(S, "KeylessSources", "Hacker News, arXiv, and topic feeds return matching items", KeylessAsync),
                 Cases.Case(S, "KeyedSources", "Tavily and You.com use vault keys and report bad keys as errors", KeyedAsync),
                 Cases.Case(S, "TopicProviders", "Topics choose providers or fall back to the tenant defaults", TopicProvidersAsync),
@@ -118,6 +118,12 @@ namespace Test.Shared.Suites
             SearchProvider down = await ProviderAsync(ta, "Searxng", StubModelServer.Shared.BaseUrl + "/always503", null, token).ConfigureAwait(false);
             SearchOutcome failed = (await ta.Client.PostAsync("/v1.0/api/search-providers/" + down.Id + "/test", new { query = q }, token).ConfigureAwait(false)).Expect(200, "down").Json<SearchOutcome>();
             Assert.True(!failed.Success && failed.Error != null && failed.Error.Contains("after 3 attempts", StringComparison.Ordinal), "gives up after the attempts: " + failed.Error);
+            SearchProvider blocked = await ProviderAsync(ta, "Searxng", StubModelServer.Shared.BaseUrl + "/engineblocked", null, token).ConfigureAwait(false);
+            SearchOutcome engines = (await ta.Client.PostAsync("/v1.0/api/search-providers/" + blocked.Id + "/test", new { query = q }, token).ConfigureAwait(false)).Expect(200, "engines blocked").Json<SearchOutcome>();
+            Assert.True(!engines.Success && engines.Error != null && engines.Error.Contains("brave (too many requests), duckduckgo (CAPTCHA)", StringComparison.Ordinal), "an empty answer from blocked engines is a failure, not nothing found: " + engines.Error);
+            SearchProvider none = await ProviderAsync(ta, "Searxng", StubModelServer.Shared.BaseUrl + "/noresults", null, token).ConfigureAwait(false);
+            SearchOutcome empty = (await ta.Client.PostAsync("/v1.0/api/search-providers/" + none.Id + "/test", new { query = q }, token).ConfigureAwait(false)).Expect(200, "no results").Json<SearchOutcome>();
+            Assert.True(empty.Success && empty.Hits.Count == 0, "a real empty search still succeeds: " + empty.Error);
             Assert.True(HttpSearchSourceBase.IsTransient(429) && HttpSearchSourceBase.IsTransient(503) && !HttpSearchSourceBase.IsTransient(400) && !HttpSearchSourceBase.IsTransient(404), "transient statuses");
         }
 

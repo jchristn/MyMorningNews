@@ -17,6 +17,8 @@ namespace MyMorningNews.Core.Database.Interfaces
         Task<bool> CanGenerateTopicAsync(string tenantId, string topicId, CancellationToken token = default);
         /// <summary>Ensure the singleton protected system workspace and return its service owner. Safe across concurrent servers.</summary>
         Task<User> EnsureOwnerAsync(CancellationToken token = default);
+        /// <summary>Whether the tenant is the protected system briefings workspace (the catalog owner).</summary>
+        Task<bool> IsOwnerTenantAsync(string tenantId, CancellationToken token = default);
 
         /// <summary>
         /// Create a record. An empty identifier is backfilled.

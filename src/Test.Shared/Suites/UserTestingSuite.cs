@@ -265,6 +265,10 @@ namespace Test.Shared.Suites
             RunStage fetch = stages.Single(s => s.Stage == "Fetch");
             Assert.True(fetch.Status == StageStatusEnum.Succeeded && fetch.ItemsOut == 0 && fetch.ErrorMessage!.Contains("could be fetched", StringComparison.Ordinal), "fetch stage succeeded with a note");
             Assert.True(stages.Any(s => s.Stage == "Notify"), "the later stages still ran");
+            RunStage compose = stages.Single(s => s.Stage == "ComposeBriefing");
+            Assert.True(compose.Status == StageStatusEnum.Succeeded && compose.ItemsOut == 0 && compose.ErrorMessage == MyMorningNews.Core.Pipeline.Stages.ComposeBriefingStage.NothingNewNote, "no briefing for a run with nothing new: " + compose.ErrorMessage);
+            EnumerationResult<Briefing> made = (await f.User.Client.GetAsync("/v1.0/api/briefings?runId=" + run.Id, token).ConfigureAwait(false)).Expect(200, "briefings").Json<EnumerationResult<Briefing>>();
+            Assert.True(made.Objects.Count == 0, "nothing published: " + made.Objects.Count);
         }
     }
 }

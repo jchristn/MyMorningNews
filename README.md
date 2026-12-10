@@ -333,6 +333,13 @@ cannot search the web by itself; only OpenAI and xAI endpoints offer hosted web 
 SearXNG works without a key, and Tavily and You.com work with an API key (Configuration, Search providers). Agentic
 search needs a model that supports tool calls.
 
+SearXNG scrapes public engines, which block bursts with rate limits and CAPTCHAs. The server spaces SearXNG requests out
+across all runs (`search.searxngMaxConcurrent`, default 2 at once, and `search.searxngMinIntervalMs`, default 1500 ms
+between starts). When SearXNG answers with no results because its engines are unavailable, the query counts as failed
+rather than as "nothing found", so a run whose every search fails ends as Failed instead of publishing an empty
+briefing. A recurring run that finds nothing new publishes no briefing, audio, or delivery, and an edition with nothing
+new is not published; the previous one stays the latest.
+
 Each model call records who it is attributed to, the topic and run, input, cached, cache-write, output, and
 reasoning tokens, time to first token, tool calls, retries, and estimated cost. Insights, Usage shows the totals, as
 does `GET /v1.0/api/usage/report`.

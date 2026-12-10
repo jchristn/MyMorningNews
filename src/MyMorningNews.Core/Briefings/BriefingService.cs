@@ -364,13 +364,17 @@ namespace MyMorningNews.Core.Briefings
 
         /// <summary>
         /// Create the Morning News edition (daily at 06:30 in the user's time zone, all topics) when the user has no editions.
+        /// Never in the system briefings workspace.
         /// </summary>
         /// <param name="tenantId">Tenant.</param>
         /// <param name="userId">User.</param>
         /// <param name="token">Cancellation token.</param>
-        /// <returns>The new edition, or null when the user already has one.</returns>
+        /// <returns>The new edition, or null when the user already has one or the tenant is the system briefings workspace.</returns>
         public async Task<Edition?> EnsureDefaultEditionAsync(string tenantId, string userId, CancellationToken token = default)
         {
+            // The system briefings workspace publishes on each briefing's own schedule; an edition there would only
+            // start every system briefing at once and compose a digest nobody reads.
+            if (await _Database.CatalogPublications.IsOwnerTenantAsync(tenantId, token).ConfigureAwait(false)) return null;
             long count = await _Database.Editions.CountAsync(new EditionFilter { TenantId = tenantId, UserId = userId }, token).ConfigureAwait(false);
             if (count > 0) return null;
             User? user = await _Database.Users.ReadAsync(tenantId, userId, token).ConfigureAwait(false);
@@ -506,6 +510,14 @@ namespace MyMorningNews.Core.Briefings
         {
             ComposeScope scope = await EditionScopeAsync(edition, topics, nowUtc, token).ConfigureAwait(false);
             Briefing composed = await ComposeOrFailAsync(b, scope, token).ConfigureAwait(false);
+            if (composed.Status == BriefingStatusEnum.Ready && composed.ItemCount == 0)
+            {
+                // Nothing new across the edition: publish nothing. The previous edition stays the latest one.
+                await _Database.Briefings.DeleteAsync(composed.TenantId, composed.Id, token).ConfigureAwait(false);
+                _Logging.Info(_Header + "edition " + edition.Id + " had nothing new; briefing " + composed.Id + " was not published");
+                return;
+            }
+
             if (composed.Status == BriefingStatusEnum.Ready)
             {
                 edition.LastComposedUtc = composed.ComposedUtc ?? nowUtc;

@@ -2,6 +2,7 @@ namespace Test.Shared.Suites
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
@@ -31,6 +32,7 @@ namespace Test.Shared.Suites
             return new TestSuiteDescriptor(S, "Briefings, templates, and editions", new[]
             {
                 Cases.Case(S, "SupportReport", "Failed briefing reports enforce ownership, queue once, escape details, and deliver through the support outbox", SupportReportAsync),
+                Cases.Case(S, "CatalogOwnerNoEdition", "The system briefings workspace never gets a Morning News edition", CatalogOwnerNoEditionAsync),
                 Cases.Case(S, "TemplateFormat", "Default templates parse; errors and warnings carry line numbers", TemplateFormatAsync, "fast"),
                 Cases.Case(S, "SafeMarkdown", "Markdown renders to HTML without letting markup or unsafe links through", SafeMarkdownAsync, "fast"),
                 Cases.Case(S, "RunBriefing", "A run composes a briefing with sections, numbered citations, items, and Markdown and HTML files", RunBriefingAsync),
@@ -331,6 +333,15 @@ namespace Test.Shared.Suites
             Assert.True(done.Status == BriefingStatusEnum.Ready && done.Markdown!.Contains("Heat pump rebates expand", StringComparison.Ordinal), "composed with the fresh findings: " + done.Status + " " + done.ErrorMessage + diag);
         }
 
+        private static async Task CatalogOwnerNoEditionAsync(CancellationToken token)
+        {
+            MyMorningNewsServer server = await SharedTestServer.GetServerAsync(token).ConfigureAwait(false);
+            User owner = await server.Context.Database.CatalogPublications.EnsureOwnerAsync(token).ConfigureAwait(false);
+            Assert.True(await server.Context.Database.CatalogPublications.IsOwnerTenantAsync(owner.TenantId, token).ConfigureAwait(false), "the owner tenant is recognized");
+            Assert.True(await server.Context.Briefings.EnsureDefaultEditionAsync(owner.TenantId, owner.Id, token).ConfigureAwait(false) == null, "no edition for the catalog owner");
+            Assert.True(await server.Context.Database.Editions.CountAsync(new EditionFilter { TenantId = owner.TenantId }, token).ConfigureAwait(false) == 0, "the system workspace has no editions");
+        }
+
         private static async Task EditionScheduleAsync(CancellationToken token)
         {
             TestApiClient admin = await SharedTestServer.AdminClientAsync(token).ConfigureAwait(false);
@@ -352,8 +363,16 @@ namespace Test.Shared.Suites
             Schedule next = (await server.Context.Database.Schedules.ReadAsync(t.Id, s.Id, token).ConfigureAwait(false))!;
             Assert.True(next.NextRunUtc > DateTime.UtcNow, "schedule advanced");
 
-            Briefing empty = await BriefingWaiter.FinishAsync(server, t.Id, queued.Objects[0].Id, token).ConfigureAwait(false);
-            Assert.True(empty.Status == BriefingStatusEnum.Ready && empty.ItemCount == 0 && empty.Markdown!.Contains("Nothing new in this period", StringComparison.Ordinal), "an empty edition still arrives: " + empty.Markdown);
+            Stopwatch waited = Stopwatch.StartNew();
+            while (await server.Context.Database.Briefings.ReadAsync(t.Id, queued.Objects[0].Id, token).ConfigureAwait(false) != null && waited.Elapsed < TimeSpan.FromSeconds(60))
+            {
+                await server.Context.Briefings.ProcessQueuedAsync(DateTime.UtcNow, new[] { t.Id }, token).ConfigureAwait(false);
+                await Task.Delay(50, token).ConfigureAwait(false);
+            }
+
+            Assert.True(await server.Context.Database.Briefings.ReadAsync(t.Id, queued.Objects[0].Id, token).ConfigureAwait(false) == null, "an edition with nothing new is not published");
+            Edition unchanged = (await server.Context.Database.Editions.ReadAsync(t.Id, mn.Edition.Id, token).ConfigureAwait(false))!;
+            Assert.True(!unchanged.LastComposedUtc.HasValue, "the empty edition does not count as composed");
 
             Schedule created = (await u.Client.PostAsync("/v1.0/api/schedules", new { ownerType = "Edition", ownerId = mn.Edition.Id, intervalType = "EveryNHours", intervalValue = 12 }, token).ConfigureAwait(false))
                 .Expect(201, "edition schedule via the schedules API").Json<Schedule>();

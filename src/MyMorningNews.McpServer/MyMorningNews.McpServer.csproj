@@ -11,6 +11,8 @@
     <PackageReference Include="Radiant" Version="0.1.4" />
     <PackageReference Include="SyslogLogging" Version="2.4.2" />
     <PackageReference Include="Voltaic" Version="2.4.1" />
+    <!-- Pinned above the transitive version flagged by GHSA-jhxf-6qff-p2jg. Remove when Voltaic takes 10.0.16 or later. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

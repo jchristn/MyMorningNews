@@ -24,6 +24,9 @@
     <PackageReference Include="SyslogLogging" Version="2.4.2" />
     <PackageReference Include="TextChunker" Version="0.3.3" />
     <PackageReference Include="Voltaic" Version="2.4.1" />
+    <!-- Pinned above the transitive versions flagged by GHSA-jhxf-6qff-p2jg. Remove when the dependents take 10.0.16 or later. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

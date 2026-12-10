@@ -12,6 +12,42 @@
       "package": "glob",
       "severity": "moderate",
       "reason": "AbortSignal cancellation bypass. Build and test tooling only (Jest core and coverage) walking this project's own folders; the app never passes an AbortSignal to glob and glob is not in the app bundle."
+    },
+    {
+      "id": "GHSA-4x64-245j-54h4",
+      "package": "css-what",
+      "severity": "moderate",
+      "reason": "Selector delimiters re-emitted unescaped. react-native-svg (through css-select) parses CSS only in SvgCss, SvgXml, and SvgUri, which the app never imports (charts are hand-built Svg components), so no selector text reaches css-what. The fixed 8.1.0 is outside css-select 5's accepted range."
+    },
+    {
+      "id": "GHSA-2xp8-p559-r942",
+      "package": "css-what",
+      "severity": "moderate",
+      "reason": "Stack overflow on deeply nested selectors. react-native-svg (through css-select) parses CSS only in SvgCss, SvgXml, and SvgUri, which the app never imports (charts are hand-built Svg components), so no selector text reaches css-what. The fixed 8.1.0 is outside css-select 5's accepted range."
+    },
+    {
+      "id": "GHSA-9j36-46c5-8qff",
+      "package": "css-what",
+      "severity": "moderate",
+      "reason": "Stack overflow serializing nested selectors. react-native-svg (through css-select) parses CSS only in SvgCss, SvgXml, and SvgUri, which the app never imports (charts are hand-built Svg components), so no selector text reaches css-what. The fixed 8.1.0 is outside css-select 5's accepted range."
+    },
+    {
+      "id": "GHSA-qxr8-q827-836c",
+      "package": "glob",
+      "severity": "moderate",
+      "reason": "Missing brace expansion limit on ignore patterns. Build and test tooling only (Jest, Expo CLI, @expo/fingerprint, ESLint) matching this project's own patterns, never user input; not in the app bundle. The fixed versions are outside the dependent tools' accepted ranges."
+    },
+    {
+      "id": "GHSA-c6wh-w8c3-cv3g",
+      "package": "glob",
+      "severity": "moderate",
+      "reason": "Absolute ignore pattern bypassed when the root path contains braces. Build and test tooling only (Jest, Expo CLI, @expo/fingerprint, ESLint) matching this project's own patterns, never user input; not in the app bundle. The fixed versions are outside the dependent tools' accepted ranges."
+    },
+    {
+      "id": "GHSA-c859-jr93-m5j4",
+      "package": "minimatch",
+      "severity": "moderate",
+      "reason": "minimatch.escape() output can match more or less than the input. Build and test tooling only (Jest, Expo CLI, @expo/fingerprint, ESLint) matching this project's own patterns, never user input; not in the app bundle. The fixed versions are outside the dependent tools' accepted ranges."
     }
   ]
 }

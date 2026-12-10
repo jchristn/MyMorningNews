@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [0.1.0-alpha] - Unreleased
 
+- Owner-approved mobile build 13 (store version 0.1.0, commit `c03e1ec`) carries the translation key fixes. iOS was uploaded to TestFlight; Android version code 13 is rolled out on Google Play internal testing and on closed testing (Alpha, the app's first release sent for Google review). Over-the-air updates stay off, so app changes ship as builds.
 - Launch catalog: 51 system briefings published on production on 2026-12-09 through the admin catalog API, all free-eligible, across World, Business, Technology, Science and Health, Sports, Culture, Lifestyle, and Work and Careers. Each runs at 10:00 UTC (daily, weekdays, or weekly), compares with its last three issues, and makes audio.
 - Dashboard Today: each topic of the edition briefing (every level-three group in a section, including system briefings) is a card that opens and closes, all open at first, with its item count and a Collapse all / Expand all button when there are two or more. The reader page is unchanged.
 - Production server and dashboard deployed as `comparison-20261127-1` from `e9fa053` (schema 42) after green CI and a migration rehearsal. Owner-approved mobile build 12 (store version 0.1.0) is in internal TestFlight and Google Play testing. Google Play Real-time Developer Notifications are configured on the server and in Pub/Sub; the Play Console topic setting is the remaining step.

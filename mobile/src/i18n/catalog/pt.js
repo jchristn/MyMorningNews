@@ -176,6 +176,8 @@ export const pt = {
   "empty": "Ainda não há boletins do sistema publicados.",
   "noIssues": "Ainda não há edições disponíveis.",
   "restricted": "Não incluído no seu plano",
+  "subscribed": "Inscrito",
+  "browse": "Explorar boletins do sistema",
   "included": "Incluído no seu plano",
   "issues": "Suas edições do sistema"
 },
@@ -209,6 +211,8 @@ export const pt = {
     selectItem: 'Selecione um item para vê-lo aqui',
     previousPage: 'Anterior',
     nextPage: 'Próxima',
+    pageOf: 'Página {page} de {total}',
+    seeAll: 'Ver tudo',
     close: 'Fechar',
   },
   connection: {
@@ -526,9 +530,10 @@ export const pt = {
   },
   today: {
     greeting: 'Bom dia, {name}.',
+    greetingAfternoon: 'Boa tarde, {name}.',
+    greetingEvening: 'Boa noite, {name}.',
     latest: 'Boletim mais recente',
     recentRuns: "Briefings recentes",
-    ask: 'Pedir uma vez',
     more: 'Explorar',
     openBriefing: 'Abrir o boletim {title}',
     emptyTitle: 'Nenhum boletim ainda',
@@ -537,6 +542,9 @@ export const pt = {
     emptyAction: 'Ir para temas',
     overview: 'Visão geral',
     seeInsights: 'Ver análises',
+    read: 'Ler agora',
+    edition: 'Sua edição',
+    shortcuts: 'Atalhos',
   },
   compose: {
     now: 'Compor agora',
@@ -850,6 +858,7 @@ export const pt = {
     openBriefing: 'Abrir o boletim de {title}',
     feeds: 'Feeds de podcast',
     feedsDetail: 'Ouça no seu próprio app de podcast',
+    library: 'Biblioteca',
   },
   player: {
     title: 'Reproduzindo agora',
@@ -907,6 +916,9 @@ export const pt = {
   topics: {
     new: 'Novo tema',
     select: 'Selecione um tema para abrir seu espaço de trabalho',
+    yours: 'Seus temas',
+    editionsDetail: 'Combine temas em um único briefing agendado',
+    catalogDetail: 'Briefings compartilhados pesquisados uma vez para todos',
     emptyTitle: 'Conte o que importa para você',
     emptyBody: 'Um tema é algo que você quer acompanhar de perto. O assistente faz algumas perguntas e o transforma em um briefing de pesquisa.',
     workspace: 'Espaço de trabalho do tema',
@@ -1675,6 +1687,7 @@ export const pt = {
     bell: 'Notificações',
     bellUnread: 'Notificações, {count} não lidas',
     unread: 'Não lida',
+    unreadCount: '{count, plural, one {# não lida} other {# não lidas}}',
     markAllRead: 'Marcar tudo como lido',
     remove: 'Remover {title}',
     emptyTitle: 'Ainda não há notificações',

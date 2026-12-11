@@ -1,19 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, RefreshControl, View } from 'react-native';
+import { AppState, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { listItems } from '@/api/client';
 import { NOTIFICATION_KINDS, notificationsApi } from '@/api/account';
 import { EmptyState, ResourceView } from '@/components/states';
-import { Banner, Button, Card, IconButton, Screen, T } from '@/components/ui';
+import { Banner, Button, Card, Divider, IconButton, IconTile, Screen, T } from '@/components/ui';
 import { routeForInApp } from '@/lib/deepLinks';
 import { formatDateTime } from '@/lib/format';
 import { useAuth } from '@/state/AuthContext';
 import { usePolling } from '@/state/usePolling';
 import { useResource } from '@/state/useResource';
 import { useTheme } from '@/theme/ThemeContext';
-import { MIN_TOUCH, radius, spacing } from '@/theme/palette';
+import { MIN_TOUCH, elevation, radius, spacing } from '@/theme/palette';
 
 /** How often the unread count is read while the app is in the foreground. */
 export const UNREAD_POLL_MS = 60000;
@@ -97,11 +97,11 @@ export function NotificationBell() {
       accessibilityRole="button"
       accessibilityLabel={count > 0 ? t('mobile.inbox.bellUnread', { count }) : t('mobile.inbox.bell')}
       hitSlop={8}
-      style={({ pressed }) => ({ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+      style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.pill, backgroundColor: p.surface, borderWidth: p.dark ? StyleSheet.hairlineWidth : 0, borderColor: p.border, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 }, elevation(p, 1)]}
     >
-      <Ionicons name="notifications-outline" size={24} color={p.text} />
+      <Ionicons name="notifications-outline" size={22} color={p.text} />
       {count > 0 ? (
-        <View testID="notification-badge" style={{ position: 'absolute', top: 4, end: 0, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: radius.pill, backgroundColor: p.danger, alignItems: 'center', justifyContent: 'center' }}>
+        <View testID="notification-badge" style={{ position: 'absolute', top: -2, end: -2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: radius.pill, backgroundColor: p.danger, alignItems: 'center', justifyContent: 'center' }}>
           <T variant="small" style={{ color: '#ffffff', fontSize: 11, lineHeight: 14, fontWeight: '700' }}>
             {badgeText(count)}
           </T>
@@ -189,14 +189,24 @@ export function NotificationsScreen() {
       <ResourceView resource={inbox} feature={t('mobile.inbox.title')} isEmpty={(d) => !d || d.items.length === 0} empty={empty}>
         {() => (
           <>
-            {unread > 0 ? <Button title={t('mobile.inbox.markAllRead')} kind="secondary" icon="checkmark-done-outline" busy={busy} onPress={() => void markAll()} testID="notifications-read-all" /> : null}
+            {unread > 0 ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                <T variant="subhead" style={{ flex: 1 }}>
+                  {t('mobile.inbox.unreadCount', { count: unread })}
+                </T>
+                <Button title={t('mobile.inbox.markAllRead')} kind="ghost" icon="checkmark-done-outline" busy={busy} onPress={() => void markAll()} testID="notifications-read-all" />
+              </View>
+            ) : null}
             {error ? <Banner kind="danger">{error.message || t('mobile.states.errorBody')}</Banner> : null}
-            <Card>
-              {items.map((n) => {
+            <Card style={{ paddingVertical: spacing.xs, paddingHorizontal: spacing.md, gap: 0 }}>
+              {items.map((n, index) => {
                 const kind = t('mobile.notify.kinds.' + n.kind);
                 const when = formatDateTime(n.createdUtc, i18n.language);
+                const warn = n.kind === 'RunFailed' || n.kind === 'CapReached' || n.kind === 'TopicStale' || n.kind === 'TopicsOverLimit';
                 return (
-                  <View key={n.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                  <React.Fragment key={n.id}>
+                  {index > 0 ? <Divider inset={48} /> : null}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                     <Pressable
                       testID={'notification-' + n.id}
                       onPress={() => open(n)}
@@ -204,15 +214,16 @@ export function NotificationsScreen() {
                       accessibilityLabel={[n.readUtc ? null : t('mobile.inbox.unread'), kind, n.title, when].filter(Boolean).join(', ')}
                       style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH, paddingVertical: spacing.sm, opacity: pressed ? 0.6 : 1 })}
                     >
-                      <Ionicons name={KIND_ICONS[n.kind] || 'notifications-outline'} size={22} color={n.kind === 'RunFailed' || n.kind === 'CapReached' || n.kind === 'TopicStale' || n.kind === 'TopicsOverLimit' ? p.warning : p.primary} />
+                      <IconTile icon={KIND_ICONS[n.kind] || 'notifications-outline'} tone={warn ? 'warning' : 'primary'} size={36} />
                       <View style={{ flex: 1, gap: 2 }}>
-                        <T style={{ fontWeight: n.readUtc ? '400' : '700' }}>{n.title}</T>
+                        <T style={{ fontWeight: n.readUtc ? '400' : '600' }}>{n.title}</T>
                         <T variant="small">{[kind, when].join(' · ')}</T>
                       </View>
                       {n.readUtc ? null : <View testID={'notification-unread-' + n.id} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: p.primary }} />}
                     </Pressable>
                     <IconButton icon="trash-outline" size={20} color={p.muted} accessibilityLabel={t('mobile.inbox.remove', { title: n.title })} onPress={() => void remove(n)} testID={'notification-remove-' + n.id} />
                   </View>
+                  </React.Fragment>
                 );
               })}
             </Card>

@@ -9,8 +9,20 @@ import { Banner, Button, T } from './ui';
 
 function Centered({ children, testID }) {
   return (
-    <View testID={testID} style={{ alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg }}>
+    <View testID={testID} style={{ alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg, alignSelf: 'center', width: '100%', maxWidth: 420 }}>
       {children}
+    </View>
+  );
+}
+
+/** The large icon of an empty, error, or "later" state: a glyph on a soft circle in the state's tone. */
+function StateIcon({ icon, tone = 'primary' }) {
+  const p = useTheme();
+  const tones = { primary: [p.primarySoft, p.primary], danger: [p.dangerSoft, p.danger], neutral: [p.surfaceAlt, p.muted] };
+  const [bg, fg] = tones[tone] || tones.primary;
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs }}>
+      <Ionicons name={icon} size={34} color={fg} />
     </View>
   );
 }
@@ -28,11 +40,10 @@ export function LoadingState({ label }) {
 
 /** Empty list or first-run state, with an optional call to action. */
 export function EmptyState({ icon = 'sunny-outline', title, body, actionLabel, onAction }) {
-  const p = useTheme();
   return (
     <Centered testID="state-empty">
-      <Ionicons name={icon} size={40} color={p.muted} />
-      <T variant="title" style={{ textAlign: 'center' }}>
+      <StateIcon icon={icon} />
+      <T variant="title3" style={{ textAlign: 'center' }}>
         {title}
       </T>
       {body ? (
@@ -47,12 +58,11 @@ export function EmptyState({ icon = 'sunny-outline', title, body, actionLabel, o
 
 /** The route does not exist on this server yet (404): it arrives with a later server update. */
 export function NotAvailableState({ feature }) {
-  const p = useTheme();
   const { t } = useTranslation();
   return (
     <Centered testID="state-not-available">
-      <Ionicons name="time-outline" size={40} color={p.muted} />
-      <T variant="title" style={{ textAlign: 'center' }}>
+      <StateIcon icon="time-outline" tone="neutral" />
+      <T variant="title3" style={{ textAlign: 'center' }}>
         {t('mobile.states.notAvailableTitle')}
       </T>
       <T variant="muted" style={{ textAlign: 'center' }}>
@@ -70,14 +80,13 @@ export function NotFoundState() {
 
 /** Error with Retry. Network and session errors get their own wording. */
 export function ErrorState({ error, onRetry }) {
-  const p = useTheme();
   const { t } = useTranslation();
   const title = isNetworkError(error) ? t('mobile.states.offlineTitle') : isSessionExpired(error) ? t('mobile.states.sessionTitle') : t('mobile.states.errorTitle');
   const body = isNetworkError(error) ? t('mobile.states.offlineBody') : error && error.message ? error.message : t('mobile.states.errorBody');
   return (
     <Centered testID="state-error">
-      <Ionicons name="alert-circle-outline" size={40} color={p.danger} />
-      <T variant="title" style={{ textAlign: 'center' }}>
+      <StateIcon icon={isNetworkError(error) ? 'cloud-offline-outline' : 'alert-circle-outline'} tone="danger" />
+      <T variant="title3" style={{ textAlign: 'center' }}>
         {title}
       </T>
       <T variant="muted" style={{ textAlign: 'center' }}>

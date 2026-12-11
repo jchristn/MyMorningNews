@@ -14,15 +14,16 @@ export function TabStack({ titles, modal = [], headerRight = {}, options = {} })
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: p.surface },
-        headerTintColor: p.text,
-        headerTitleStyle: { color: p.text },
+        headerStyle: { backgroundColor: p.bg },
+        headerShadowVisible: false,
+        headerTintColor: p.primary,
+        headerTitleStyle: { color: p.text, fontWeight: '600' },
         contentStyle: { backgroundColor: p.bg },
         headerBackTitle: t('mobile.common.back'),
       }}
     >
       {Object.entries(titles).map(([name, title]) => (
-        <Stack.Screen key={name} name={name} options={{ title, presentation: modal.includes(name) ? 'modal' : undefined, headerRight: headerRight[name], ...options[name] }} />
+        <Stack.Screen key={name} name={name} options={{ title, presentation: modal.includes(name) ? 'modal' : 'card', headerRight: headerRight[name], ...options[name] }} />
       ))}
     </Stack>
   );

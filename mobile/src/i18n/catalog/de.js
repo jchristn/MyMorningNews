@@ -176,6 +176,8 @@ export const de = {
   "empty": "Es wurden noch keine Systemberichte veröffentlicht.",
   "noIssues": "Es sind noch keine Ausgaben verfügbar.",
   "restricted": "Nicht in Ihrem Tarif enthalten",
+  "subscribed": "Abonniert",
+  "browse": "Systemberichte durchsuchen",
   "included": "In Ihrem Tarif enthalten",
   "issues": "Ihre Systemberichtsausgaben"
 },
@@ -209,6 +211,8 @@ export const de = {
     selectItem: 'Wählen Sie ein Element aus, um es hier anzuzeigen',
     previousPage: 'Zurück',
     nextPage: 'Weiter',
+    pageOf: 'Seite {page} von {total}',
+    seeAll: 'Alle anzeigen',
     close: 'Schließen',
   },
   connection: {
@@ -526,9 +530,10 @@ export const de = {
   },
   today: {
     greeting: 'Guten Morgen, {name}.',
+    greetingAfternoon: 'Guten Tag, {name}.',
+    greetingEvening: 'Guten Abend, {name}.',
     latest: 'Neuestes Briefing',
     recentRuns: "Aktuelle Briefings",
-    ask: 'Einmal fragen',
     more: 'Entdecken',
     openBriefing: 'Briefing {title} öffnen',
     emptyTitle: 'Noch kein Briefing',
@@ -537,6 +542,9 @@ export const de = {
     emptyAction: 'Zu den Themen',
     overview: 'Auf einen Blick',
     seeInsights: 'Analysen ansehen',
+    read: 'Jetzt lesen',
+    edition: 'Ihre Ausgabe',
+    shortcuts: 'Schnellzugriff',
   },
   compose: {
     now: 'Jetzt erstellen',
@@ -850,6 +858,7 @@ export const de = {
     openBriefing: 'Briefing zu {title} öffnen',
     feeds: 'Podcast-Feeds',
     feedsDetail: 'In Ihrer eigenen Podcast-App anhören',
+    library: 'Mediathek',
   },
   player: {
     title: 'Wird abgespielt',
@@ -907,6 +916,9 @@ export const de = {
   topics: {
     new: 'Neues Thema',
     select: 'Wählen Sie ein Thema aus, um seinen Arbeitsbereich zu öffnen',
+    yours: 'Ihre Themen',
+    editionsDetail: 'Themen zu einem geplanten Bericht bündeln',
+    catalogDetail: 'Gemeinsame Berichte, einmal für alle recherchiert',
     emptyTitle: 'Sagen Sie uns, was Sie interessiert',
     emptyBody: 'Ein Thema ist etwas, über das Sie auf dem Laufenden bleiben möchten. Der Assistent stellt ein paar Fragen und macht daraus einen Rechercheauftrag.',
     workspace: 'Themen-Arbeitsbereich',
@@ -1675,6 +1687,7 @@ export const de = {
     bell: 'Benachrichtigungen',
     bellUnread: 'Benachrichtigungen, {count} ungelesen',
     unread: 'Ungelesen',
+    unreadCount: '{count, plural, one {# ungelesen} other {# ungelesen}}',
     markAllRead: 'Alle als gelesen markieren',
     remove: '{title} entfernen',
     emptyTitle: 'Noch keine Benachrichtigungen',

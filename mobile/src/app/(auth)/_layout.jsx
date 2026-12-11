@@ -18,7 +18,7 @@ export default function AuthLayout() {
   const pathname = usePathname();
   if (state.status === 'signedIn' && !LINK_SCREENS.includes(pathname)) return <Redirect href="/today" />;
   return (
-    <Stack screenOptions={{ headerStyle: { backgroundColor: p.surface }, headerTintColor: p.text, contentStyle: { backgroundColor: p.bg }, headerBackTitle: t('mobile.common.back') }}>
+    <Stack screenOptions={{ headerStyle: { backgroundColor: p.bg }, headerShadowVisible: false, headerTintColor: p.primary, headerTitleStyle: { color: p.text, fontWeight: '600' }, contentStyle: { backgroundColor: p.bg }, headerBackTitle: t('mobile.common.back') }}>
       <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       <Stack.Screen name="server" options={{ title: t('mobile.server.title') }} />
       <Stack.Screen name="sign-up" options={{ title: t('mobile.signUp.title') }} />

@@ -176,6 +176,8 @@ export const it = {
   "empty": "Non sono ancora stati pubblicati bollettini del sistema.",
   "noIssues": "Non sono ancora disponibili edizioni.",
   "restricted": "Non incluso nel tuo piano",
+  "subscribed": "Iscritto",
+  "browse": "Sfoglia i bollettini del sistema",
   "included": "Incluso nel tuo piano",
   "issues": "Le tue edizioni del sistema"
 },
@@ -209,6 +211,8 @@ export const it = {
     selectItem: 'Seleziona un elemento per visualizzarlo qui',
     previousPage: 'Precedente',
     nextPage: 'Successiva',
+    pageOf: 'Pagina {page} di {total}',
+    seeAll: 'Vedi tutto',
     close: 'Chiudi',
   },
   connection: {
@@ -526,9 +530,10 @@ export const it = {
   },
   today: {
     greeting: 'Buongiorno, {name}.',
+    greetingAfternoon: 'Buon pomeriggio, {name}.',
+    greetingEvening: 'Buonasera, {name}.',
     latest: 'Ultimo briefing',
     recentRuns: "Briefing recenti",
-    ask: 'Chiedi una volta',
     more: 'Esplora',
     openBriefing: 'Apri il briefing {title}',
     emptyTitle: 'Ancora nessun briefing',
@@ -537,6 +542,9 @@ export const it = {
     emptyAction: 'Vai agli argomenti',
     overview: 'In sintesi',
     seeInsights: 'Vedi le analisi',
+    read: 'Leggi ora',
+    edition: 'La tua edizione',
+    shortcuts: 'Scorciatoie',
   },
   compose: {
     now: 'Componi ora',
@@ -850,6 +858,7 @@ export const it = {
     openBriefing: 'Apri il briefing di {title}',
     feeds: 'Feed podcast',
     feedsDetail: 'Ascolta nella tua app di podcast',
+    library: 'Libreria',
   },
   player: {
     title: 'In riproduzione',
@@ -907,6 +916,9 @@ export const it = {
   topics: {
     new: 'Nuovo argomento',
     select: 'Seleziona un argomento per aprirne l’area di lavoro',
+    yours: 'I tuoi argomenti',
+    editionsDetail: 'Unisci gli argomenti in un unico briefing programmato',
+    catalogDetail: 'Briefing condivisi, ricercati una volta per tutti',
     emptyTitle: 'Dicci cosa ti interessa',
     emptyBody: 'Un argomento è qualcosa su cui vuoi restare aggiornato. La procedura guidata ti fa alcune domande e lo trasforma in un brief di ricerca.',
     workspace: 'Area di lavoro dell’argomento',
@@ -1675,6 +1687,7 @@ export const it = {
     bell: 'Notifiche',
     bellUnread: 'Notifiche, {count} non lette',
     unread: 'Non letta',
+    unreadCount: '{count, plural, one {# da leggere} other {# da leggere}}',
     markAllRead: 'Segna tutto come letto',
     remove: 'Rimuovi {title}',
     emptyTitle: 'Ancora nessuna notifica',

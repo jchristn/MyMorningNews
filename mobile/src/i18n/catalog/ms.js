@@ -176,6 +176,8 @@ export const ms = {
   "empty": "Belum ada ringkasan sistem diterbitkan.",
   "noIssues": "Belum ada edisi tersedia.",
   "restricted": "Tidak termasuk dalam pelan anda",
+  "subscribed": "Dilanggan",
+  "browse": "Semak imbas ringkasan sistem",
   "included": "Termasuk dalam pelan anda",
   "issues": "Edisi ringkasan sistem anda"
 },
@@ -209,6 +211,8 @@ export const ms = {
     selectItem: 'Pilih item untuk melihatnya di sini',
     previousPage: 'Sebelumnya',
     nextPage: 'Seterusnya',
+    pageOf: 'Halaman {page} daripada {total}',
+    seeAll: 'Lihat semua',
     close: 'Tutup',
   },
   connection: {
@@ -526,9 +530,10 @@ export const ms = {
   },
   today: {
     greeting: 'Selamat pagi, {name}.',
+    greetingAfternoon: 'Selamat petang, {name}.',
+    greetingEvening: 'Selamat malam, {name}.',
     latest: 'Taklimat terkini',
     recentRuns: "Taklimat terkini",
-    ask: 'Tanya sekali',
     more: 'Teroka',
     openBriefing: 'Buka taklimat {title}',
     emptyTitle: 'Belum ada taklimat',
@@ -537,6 +542,9 @@ export const ms = {
     emptyAction: 'Pergi ke topik',
     overview: 'Sepintas lalu',
     seeInsights: 'Lihat analisis',
+    read: 'Baca sekarang',
+    edition: 'Edisi anda',
+    shortcuts: 'Pintasan',
   },
   compose: {
     now: 'Susun sekarang',
@@ -850,6 +858,7 @@ export const ms = {
     openBriefing: 'Buka taklimat untuk {title}',
     feeds: 'Suapan podcast',
     feedsDetail: 'Dengar dalam aplikasi podcast anda sendiri',
+    library: 'Pustaka',
   },
   player: {
     title: 'Sedang dimainkan',
@@ -907,6 +916,9 @@ export const ms = {
   topics: {
     new: 'Topik baharu',
     select: 'Pilih topik untuk membuka ruang kerjanya',
+    yours: 'Topik anda',
+    editionsDetail: 'Gabungkan topik ke dalam satu taklimat berjadual',
+    catalogDetail: 'Taklimat dikongsi yang dikaji sekali untuk semua',
     emptyTitle: 'Beritahu kami apa yang penting bagi anda',
     emptyBody: 'Topik ialah perkara yang anda mahu sentiasa ikuti. Wizard bertanya beberapa soalan dan menukarnya menjadi ringkasan penyelidikan.',
     workspace: 'Ruang kerja topik',
@@ -1675,6 +1687,7 @@ export const ms = {
     bell: 'Pemberitahuan',
     bellUnread: 'Pemberitahuan, {count} belum dibaca',
     unread: 'Belum dibaca',
+    unreadCount: '{count, plural, other {# belum dibaca}}',
     markAllRead: 'Tandakan semua sebagai dibaca',
     remove: 'Buang {title}',
     emptyTitle: 'Belum ada pemberitahuan',

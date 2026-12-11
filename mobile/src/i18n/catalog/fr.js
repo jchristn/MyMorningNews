@@ -176,6 +176,8 @@ export const fr = {
   "empty": "Aucun bulletin du système n’a encore été publié.",
   "noIssues": "Aucune édition n’est encore disponible.",
   "restricted": "Non inclus dans votre forfait",
+  "subscribed": "Abonné",
+  "browse": "Parcourir les bulletins du système",
   "included": "Inclus dans votre forfait",
   "issues": "Vos éditions du système"
 },
@@ -209,6 +211,8 @@ export const fr = {
     selectItem: 'Sélectionnez un élément pour l’afficher ici',
     previousPage: 'Précédent',
     nextPage: 'Suivant',
+    pageOf: 'Page {page} sur {total}',
+    seeAll: 'Tout voir',
     close: 'Fermer',
   },
   connection: {
@@ -526,9 +530,10 @@ export const fr = {
   },
   today: {
     greeting: 'Bonjour, {name}.',
+    greetingAfternoon: 'Bon après-midi, {name}.',
+    greetingEvening: 'Bonsoir, {name}.',
     latest: 'Dernier briefing',
     recentRuns: "Briefings récents",
-    ask: 'Demande ponctuelle',
     more: 'Explorer',
     openBriefing: 'Ouvrir le briefing {title}',
     emptyTitle: 'Pas encore de briefing',
@@ -537,6 +542,9 @@ export const fr = {
     emptyAction: 'Aller aux sujets',
     overview: 'En un coup d’œil',
     seeInsights: 'Voir les analyses',
+    read: 'Lire maintenant',
+    edition: 'Votre édition',
+    shortcuts: 'Raccourcis',
   },
   compose: {
     now: 'Rédiger maintenant',
@@ -850,6 +858,7 @@ export const fr = {
     openBriefing: 'Ouvrir le briefing de {title}',
     feeds: 'Flux de podcast',
     feedsDetail: 'Écoutez dans votre propre application de podcast',
+    library: 'Bibliothèque',
   },
   player: {
     title: 'Lecture en cours',
@@ -907,6 +916,9 @@ export const fr = {
   topics: {
     new: 'Nouveau sujet',
     select: 'Sélectionnez un sujet pour ouvrir son espace de travail',
+    yours: 'Vos sujets',
+    editionsDetail: 'Regroupez des sujets dans un briefing planifié',
+    catalogDetail: 'Des briefings partagés, recherchés une fois pour tous',
     emptyTitle: 'Dites-nous ce qui vous intéresse',
     emptyBody: 'Un sujet est quelque chose que vous voulez suivre de près. L’assistant pose quelques questions et le transforme en brief de recherche.',
     workspace: 'Espace de travail du sujet',
@@ -1675,6 +1687,7 @@ export const fr = {
     bell: 'Notifications',
     bellUnread: 'Notifications, {count} non lues',
     unread: 'Non lue',
+    unreadCount: '{count, plural, one {# non lue} other {# non lues}}',
     markAllRead: 'Tout marquer comme lu',
     remove: 'Supprimer {title}',
     emptyTitle: 'Aucune notification pour l’instant',

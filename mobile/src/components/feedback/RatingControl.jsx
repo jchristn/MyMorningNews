@@ -138,7 +138,7 @@ export function RatingControl({ targetType, targetId, current, onChange, compact
   const id = testID || 'rating-' + targetId;
   return (
     <View testID={id} style={{ gap: spacing.xs }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel={t('mobile.feedback.rateLabel', { title: title || '' })} contentContainerStyle={{ gap: spacing.xs, paddingVertical: 2 }}>
+      <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel={t('mobile.feedback.rateLabel', { title: title || '' })} contentContainerStyle={{ gap: spacing.xs, paddingVertical: 2 }}>
         {actionsFor(targetType).map((action) => (
           <RatingChip
             key={action}

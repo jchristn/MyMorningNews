@@ -176,6 +176,8 @@ export const ja = {
   "empty": "システムブリーフィングはまだ公開されていません。",
   "noIssues": "利用できる号はまだありません。",
   "restricted": "ご利用のプランには含まれません",
+  "subscribed": "購読中",
+  "browse": "システムブリーフィングを見る",
   "included": "ご利用のプランに含まれます",
   "issues": "購読中のシステムブリーフィング"
 },
@@ -209,6 +211,8 @@ export const ja = {
     selectItem: '項目を選択するとここに表示されます',
     previousPage: '前へ',
     nextPage: '次へ',
+    pageOf: '{total} ページ中 {page} ページ',
+    seeAll: 'すべて表示',
     close: '閉じる',
   },
   connection: {
@@ -526,9 +530,10 @@ export const ja = {
   },
   today: {
     greeting: 'おはようございます、{name} さん。',
+    greetingAfternoon: 'こんにちは、{name} さん。',
+    greetingEvening: 'こんばんは、{name} さん。',
     latest: '最新のブリーフィング',
     recentRuns: "最近のブリーフィング",
-    ask: '単発で依頼',
     more: '詳しく見る',
     openBriefing: 'ブリーフィング「{title}」を開く',
     emptyTitle: 'ブリーフィングはまだありません',
@@ -537,6 +542,9 @@ export const ja = {
     emptyAction: 'トピックへ移動',
     overview: '概要',
     seeInsights: 'インサイトを見る',
+    read: '今すぐ読む',
+    edition: 'あなたのエディション',
+    shortcuts: 'ショートカット',
   },
   compose: {
     now: '今すぐ作成',
@@ -850,6 +858,7 @@ export const ja = {
     openBriefing: '{title} のブリーフィングを開く',
     feeds: 'ポッドキャストフィード',
     feedsDetail: 'お使いのポッドキャストアプリで聴く',
+    library: 'ライブラリ',
   },
   player: {
     title: '再生中',
@@ -907,6 +916,9 @@ export const ja = {
   topics: {
     new: '新しいトピック',
     select: 'トピックを選択するとワークスペースが開きます',
+    yours: 'あなたのトピック',
+    editionsDetail: '複数のトピックを1つの定期ブリーフィングにまとめます',
+    catalogDetail: '全員のために一度だけ調査される共有ブリーフィング',
     emptyTitle: '関心のあることを教えてください',
     emptyBody: 'トピックとは、常に把握しておきたいテーマのことです。ウィザードがいくつか質問し、リサーチの概要にまとめます。',
     workspace: 'トピックのワークスペース',
@@ -1675,6 +1687,7 @@ export const ja = {
     bell: '通知',
     bellUnread: '通知、未読 {count} 件',
     unread: '未読',
+    unreadCount: '{count, plural, other {未読 # 件}}',
     markAllRead: 'すべて既読にする',
     remove: '{title} を削除',
     emptyTitle: '通知はまだありません',

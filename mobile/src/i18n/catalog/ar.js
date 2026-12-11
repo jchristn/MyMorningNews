@@ -176,6 +176,8 @@ export const ar = {
   "empty": "لم تُنشر نشرات النظام بعد.",
   "noIssues": "لا توجد إصدارات متاحة بعد.",
   "restricted": "غير مشمول في خطتك",
+  "subscribed": "مشترك",
+  "browse": "تصفح نشرات النظام",
   "included": "مشمول في خطتك",
   "issues": "إصدارات نشرات النظام الخاصة بك"
 },
@@ -209,6 +211,8 @@ export const ar = {
     selectItem: 'اختر عنصرًا لعرضه هنا',
     previousPage: 'السابق',
     nextPage: 'التالي',
+    pageOf: 'الصفحة {page} من {total}',
+    seeAll: 'عرض الكل',
     close: 'إغلاق',
   },
   connection: {
@@ -526,9 +530,10 @@ export const ar = {
   },
   today: {
     greeting: 'صباح الخير يا {name}.',
+    greetingAfternoon: 'نهارك سعيد يا {name}.',
+    greetingEvening: 'مساء الخير يا {name}.',
     latest: 'أحدث موجز',
     recentRuns: "الملخصات الأخيرة",
-    ask: 'اطلب مرة واحدة',
     more: 'استكشاف',
     openBriefing: 'فتح الموجز {title}',
     emptyTitle: 'لا يوجد موجز بعد',
@@ -537,6 +542,9 @@ export const ar = {
     emptyAction: 'الانتقال إلى المواضيع',
     overview: 'نظرة سريعة',
     seeInsights: 'عرض الرؤى',
+    read: 'اقرأ الآن',
+    edition: 'إصدارك',
+    shortcuts: 'اختصارات',
   },
   compose: {
     now: 'إعداد الآن',
@@ -850,6 +858,7 @@ export const ar = {
     openBriefing: 'فتح موجز {title}',
     feeds: 'خلاصات البودكاست',
     feedsDetail: 'استمع من تطبيق البودكاست الخاص بك',
+    library: 'المكتبة',
   },
   player: {
     title: 'قيد التشغيل الآن',
@@ -907,6 +916,9 @@ export const ar = {
   topics: {
     new: 'موضوع جديد',
     select: 'اختر موضوعًا لفتح مساحة العمل الخاصة به',
+    yours: 'موضوعاتك',
+    editionsDetail: 'اجمع الموضوعات في موجز واحد مجدول',
+    catalogDetail: 'ملخصات مشتركة يُبحث فيها مرة واحدة للجميع',
     emptyTitle: 'أخبرنا بما يهمك',
     emptyBody: 'الموضوع هو شيء تريد أن تبقى مطلعًا عليه. يطرح المعالج بعض الأسئلة ويحوّله إلى ملخص بحثي.',
     workspace: 'مساحة عمل الموضوع',
@@ -1675,6 +1687,7 @@ export const ar = {
     bell: 'الإشعارات',
     bellUnread: 'الإشعارات، غير المقروءة: {count}',
     unread: 'غير مقروء',
+    unreadCount: '{count, plural, zero {لا توجد إشعارات غير مقروءة} one {إشعار واحد غير مقروء} two {إشعاران غير مقروءين} few {# إشعارات غير مقروءة} many {# إشعارًا غير مقروء} other {# إشعار غير مقروء}}',
     markAllRead: 'تحديد الكل كمقروء',
     remove: 'إزالة {title}',
     emptyTitle: 'لا توجد إشعارات بعد',

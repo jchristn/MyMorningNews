@@ -180,6 +180,8 @@ export const en = {
   "empty": "No system briefings have been published yet.",
   "noIssues": "No issues are available yet.",
   "restricted": "Not included in your plan",
+  "subscribed": "Subscribed",
+  "browse": "Browse system briefings",
   "included": "Included in your plan",
   "issues": "Your system briefing issues"
 },
@@ -211,6 +213,8 @@ export const en = {
     selectItem: 'Select an item to see it here',
     previousPage: 'Previous',
     nextPage: 'Next',
+    pageOf: 'Page {page} of {total}',
+    seeAll: 'See all',
     close: 'Close',
   },
   connection: {
@@ -419,9 +423,10 @@ export const en = {
   },
   today: {
     greeting: 'Good morning, {name}.',
+    greetingAfternoon: 'Good afternoon, {name}.',
+    greetingEvening: 'Good evening, {name}.',
     latest: 'Latest briefing',
     recentRuns: 'Recent briefings',
-    ask: 'Ask once',
     more: 'Explore',
     openBriefing: 'Open briefing {title}',
     emptyTitle: 'No briefing yet',
@@ -430,6 +435,9 @@ export const en = {
     emptyAction: 'Go to topics',
     overview: 'At a glance',
     seeInsights: 'See insights',
+    read: 'Read now',
+    edition: 'Your edition',
+    shortcuts: 'Shortcuts',
   },
   compose: {
     now: 'Compose now',
@@ -705,6 +713,7 @@ export const en = {
     openBriefing: 'Open the briefing for {title}',
     feeds: 'Podcast feeds',
     feedsDetail: 'Listen in your own podcast app',
+    library: 'Library',
   },
   player: {
     title: 'Now playing',
@@ -762,6 +771,9 @@ export const en = {
   topics: {
     new: 'New topic',
     select: 'Select a topic to open its workspace',
+    yours: 'Your topics',
+    editionsDetail: 'Combine topics into one scheduled briefing',
+    catalogDetail: 'Shared briefings researched once for everyone',
     emptyTitle: 'Tell us what you care about',
     emptyBody: 'A topic is something you want to stay on top of. The wizard asks a few questions and turns it into a research brief.',
     workspace: 'Topic workspace',
@@ -1440,6 +1452,7 @@ export const en = {
     bell: 'Notifications',
     bellUnread: 'Notifications, {count} unread',
     unread: 'Unread',
+    unreadCount: '{count, plural, one {# unread} other {# unread}}',
     markAllRead: 'Mark all read',
     remove: 'Remove {title}',
     emptyTitle: 'No notifications yet',

@@ -176,6 +176,8 @@ export const ru = {
   "empty": "Системные выпуски ещё не опубликованы.",
   "noIssues": "Выпуски пока недоступны.",
   "restricted": "Не входит в ваш тариф",
+  "subscribed": "Вы подписаны",
+  "browse": "Все системные выпуски",
   "included": "Входит в ваш тариф",
   "issues": "Ваши системные выпуски"
 },
@@ -209,6 +211,8 @@ export const ru = {
     selectItem: 'Выберите элемент, чтобы увидеть его здесь',
     previousPage: 'Назад',
     nextPage: 'Далее',
+    pageOf: 'Страница {page} из {total}',
+    seeAll: 'Показать все',
     close: 'Закрыть',
   },
   connection: {
@@ -526,9 +530,10 @@ export const ru = {
   },
   today: {
     greeting: 'Доброе утро, {name}.',
+    greetingAfternoon: 'Добрый день, {name}.',
+    greetingEvening: 'Добрый вечер, {name}.',
     latest: 'Последняя сводка',
     recentRuns: "Последние сводки",
-    ask: 'Разовый запрос',
     more: 'Обзор',
     openBriefing: 'Открыть сводку {title}',
     emptyTitle: 'Сводок пока нет',
@@ -537,6 +542,9 @@ export const ru = {
     emptyAction: 'К темам',
     overview: 'Кратко',
     seeInsights: 'Открыть аналитику',
+    read: 'Читать',
+    edition: 'Ваш выпуск',
+    shortcuts: 'Быстрый доступ',
   },
   compose: {
     now: 'Составить сейчас',
@@ -850,6 +858,7 @@ export const ru = {
     openBriefing: 'Открыть сводку для {title}',
     feeds: 'Ленты подкастов',
     feedsDetail: 'Слушайте в своем приложении для подкастов',
+    library: 'Библиотека',
   },
   player: {
     title: 'Сейчас играет',
@@ -907,6 +916,9 @@ export const ru = {
   topics: {
     new: 'Новая тема',
     select: 'Выберите тему, чтобы открыть ее рабочую область',
+    yours: 'Ваши темы',
+    editionsDetail: 'Объединяйте темы в одну сводку по расписанию',
+    catalogDetail: 'Общие сводки, подготовленные один раз для всех',
     emptyTitle: 'Расскажите, что вам интересно',
     emptyBody: 'Тема это то, за чем вы хотите следить. Мастер задаст несколько вопросов и превратит ее в план исследования.',
     workspace: 'Рабочая область темы',
@@ -1675,6 +1687,7 @@ export const ru = {
     bell: 'Уведомления',
     bellUnread: 'Уведомления, непрочитанных: {count}',
     unread: 'Не прочитано',
+    unreadCount: '{count, plural, one {# непрочитанное} few {# непрочитанных} many {# непрочитанных} other {# непрочитанного}}',
     markAllRead: 'Отметить все как прочитанные',
     remove: 'Удалить: {title}',
     emptyTitle: 'Уведомлений пока нет',

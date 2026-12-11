@@ -44,7 +44,7 @@ test('Topics → System briefings → Back returns to Topics even after visiting
   expect(screen).toHavePathname('/topics');
 });
 
-test.each(['/today', '/listen', '/topics', '/insights', '/account'])('nested cross-tab details return through their entry point %s', async (origin) => {
+test.each(['/today', '/topics', '/insights', '/account'])('nested cross-tab details return through their entry point %s', async (origin) => {
   await renderRouter(routes(), { initialUrl: origin });
   await push('/today/briefings/brf_1');
   await push('/today/findings/fnd_1');

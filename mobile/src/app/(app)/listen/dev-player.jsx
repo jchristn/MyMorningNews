@@ -1,3 +1,7 @@
-import { DevPlayerScreen } from '@/screens/listen/ListenScreens';
+import React from 'react';
+import { Redirect } from 'expo-router';
 
-export default DevPlayerScreen;
+/** The developer player moved to Account > Listening (development builds only); old links still land there. */
+export default function DevPlayerRedirect() {
+  return <Redirect href="/account/developer" />;
+}

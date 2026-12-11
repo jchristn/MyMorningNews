@@ -11,14 +11,13 @@ import { useTheme } from '@/theme/ThemeContext';
 /** Tab icons: outlined when idle, filled when selected (as the iOS and Material tab bars do). */
 const ICONS = {
   today: ['sunny-outline', 'sunny'],
-  listen: ['headset-outline', 'headset'],
   topics: ['list-outline', 'list'],
   insights: ['analytics-outline', 'analytics'],
   account: ['person-circle-outline', 'person-circle'],
 };
 
 /**
- * Five root tabs. Each root page draws its own large title (PageTitle) below the status bar, so the tab header is
+ * Four root tabs (Today, Topics, Insights, Account; Listen was merged into Today, where every briefing plays in place). Each root page draws its own large title (PageTitle) below the status bar, so the tab header is
  * hidden and the scene starts under the safe area. Secondary pages are pushed on the parent stack to preserve their
  * entry point.
  */
@@ -57,7 +56,6 @@ export default function AppLayout() {
         }}
       >
         {tab('today', t('mobile.tabs.today'))}
-        {tab('listen', t('mobile.tabs.listen'))}
         {tab('topics', t('mobile.tabs.topics'))}
         {tab('insights', t('mobile.tabs.insights'))}
         {tab('account', t('mobile.tabs.account'))}

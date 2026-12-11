@@ -7,32 +7,17 @@ import { listItems } from '@/api/client';
 import { ButtonRow } from '@/components/Chips';
 import { ComparisonCard } from '@/components/ComparisonCard';
 import { Markdown } from '@/components/Markdown';
+import { IssuePlayControl, feedWhen } from '@/components/player/FeedAudio';
 import { ActionError, ResourceView } from '@/components/states';
 import { Badge, Button, Card, Divider, ListRow, Pager, Screen, SectionHeader, SwitchRow, T } from '@/components/ui';
 import { formatDate } from '@/lib/format';
-import { usePlayer } from '@/player/PlayerContext';
+import { useCatalogPlayer } from '@/player/useCatalogPlayer';
 import { useAuth } from '@/state/AuthContext';
 import { useResource } from '@/state/useResource';
 import { useTheme } from '@/theme/ThemeContext';
 import { spacing } from '@/theme/palette';
 
 export const catalogIssueHref = (issue) => '/today/catalog/' + encodeURIComponent(issue.publicationId) + '/' + encodeURIComponent(issue.id);
-
-/** Load shared audio with a fresh bearer token and resume this subscriber's position. */
-export function useCatalogPlayer() {
-  const { auth, client, state: authState } = useAuth();
-  const { service } = usePlayer();
-  return async (issue) => {
-    const token = await auth.getAccessToken();
-    const progress = await catalogApi.progress(client, issue.publicationId, issue.id);
-    await service.load({
-      id: 'catalog.' + authState.user.id + '.' + issue.publicationId + '.' + issue.id,
-      catalogPublicationId: issue.publicationId, catalogIssueId: issue.id,
-      title: issue.title, artist: 'My Morning News', uri: client.url(issue.audioPath),
-      headers: { Authorization: 'Bearer ' + token }, durationSeconds: issue.audioSeconds || 0, chapters: [],
-    }, { startAt: progress.completed ? 0 : progress.positionSeconds || 0 });
-  };
-}
 
 /** Catalog subscription cards, with independent errors and server-enforced slot limits. */
 export function CatalogScreen() {
@@ -98,7 +83,7 @@ function PublicationCard({ entry, busy, onToggle }) {
   </Card>;
 }
 
-/** Recent shared issues on Today and Listen, or a complete paged subscription history. */
+/** Recent shared issues on Today, or a complete paged subscription history; issues with audio play in place. */
 export function CatalogIssues({ publicationId, compact = false, audioOnly = false }) {
   const { t, i18n } = useTranslation();
   const { client } = useAuth();
@@ -114,7 +99,7 @@ export function CatalogIssues({ publicationId, compact = false, audioOnly = fals
     <ResourceView resource={resource} feature={t('mobile.catalog.title')}>
       {() => <>
         {issues.length ? <Card>
-          {issues.map((issue) => <ListRow key={issue.id} title={issue.title} detail={formatDate(issue.createdUtc, i18n.language)} icon={issue.audioPath ? 'headset-outline' : 'newspaper-outline'} iconTone={issue.audioPath ? 'accent' : 'primary'} onPress={() => router.push(catalogIssueHref(issue))} />)}
+          {issues.map((issue) => <ListRow key={issue.id} testID={'catalog-issue-' + issue.id} title={issue.title} detail={feedWhen(issue, issues, i18n.language, (x) => x.createdUtc)} icon="library-outline" iconTone="gold" onPress={() => router.push(catalogIssueHref(issue))} right={<IssuePlayControl issue={issue} testID={'catalog-play-' + issue.id} />} />)}
         </Card> : <Card><T variant="muted">{t('mobile.catalog.noIssues')}</T></Card>}
         {compact ? <Button title={t('mobile.catalog.browse')} icon="library-outline" kind="secondary" onPress={() => router.push('/today/catalog')} testID="catalog-browse" /> : <Pager page={page} totalPages={resource.data.totalPages} onChange={setPage} testID="catalog-issues-pager" />}
       </>}

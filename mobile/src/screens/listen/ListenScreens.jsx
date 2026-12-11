@@ -1,129 +1,90 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, RefreshControl, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { RefreshControl, View } from 'react-native';
 import { Asset } from 'expo-asset';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { listItems } from '@/api/client';
 import { mediaApi } from '@/api/research';
 import { artworkUri } from '@/components/player/BriefingAudio';
+import { NowPlayingCard, PlayControl, feedWhen } from '@/components/player/FeedAudio';
 import { PlayerPanel } from '@/components/player/PlayerPanel';
 import { EmptyState, LoadingState, ResourceView } from '@/components/states';
-import { Banner, Button, Card, Columns, IconButton, KeyValue, ListRow, PageTitle, Screen, SectionHeader, T } from '@/components/ui';
-import { formatBytes, formatClock, formatDate } from '@/lib/format';
+import { Banner, Button, Card, IconButton, KeyValue, ListRow, Screen, T } from '@/components/ui';
+import { formatBytes, formatClock } from '@/lib/format';
 import { isActive } from '@/player/machine';
 import { usePlayer } from '@/player/PlayerContext';
 import { testToneTrack } from '@/player/testTone';
-import { downloadedTrack, mediaTrack } from '@/player/tracks';
+import { downloadedTrack } from '@/player/tracks';
+import { useEpisodePlayer } from '@/player/useEpisodePlayer';
 import { useAuth } from '@/state/AuthContext';
 import { useResource } from '@/state/useResource';
 import { useTheme } from '@/theme/ThemeContext';
-import { radius, spacing } from '@/theme/palette';
-import { CatalogIssues } from '../catalog/CatalogScreens';
+import { spacing } from '@/theme/palette';
 import { itemTitle } from '../common/items';
 
-/** Plays an episode from the Listen list: the downloaded file when there is one, otherwise streamed with chapters. */
-export function useEpisodePlayer() {
-  const { auth, client } = useAuth();
-  const { service, downloads } = usePlayer();
-  return async (episode) => {
-    const briefingId = episode.briefingId || episode.id;
-    let track = null;
-    if (await downloads.localUri(briefingId, episode.id)) track = downloadedTrack(await downloads.get(briefingId), { artworkUrl: artworkUri() });
-    if (!track) {
-      const detail = await mediaApi.get(client, episode.id);
-      const token = await auth.getAccessToken();
-      track = mediaTrack(detail, { briefingId, client, token, artworkUrl: artworkUri() });
+/** One ready episode with its play control: the row opens its briefing (or plays when it has none). */
+export function EpisodeRow({ episode, items, onError }) {
+  const { t, i18n } = useTranslation();
+  const { state, service } = usePlayer();
+  const play = useEpisodePlayer();
+  const [busy, setBusy] = useState(false);
+  const current = Boolean(state.track && state.track.mediaId === episode.id);
+  const playing = current && isActive(state);
+  const toggle = async () => {
+    if (current) {
+      service.toggle();
+      return;
     }
-    if (!track) throw new Error('This episode has no audio file.');
-    await service.load(track);
+    setBusy(true);
+    onError(null);
+    try {
+      await play(episode);
+    } catch (e) {
+      onError(e.message);
+    } finally {
+      setBusy(false);
+    }
   };
+  const when = feedWhen(episode, items, i18n.language, (m) => m.completedUtc || m.createdUtc);
+  const detail = [when, episode.durationSeconds ? formatClock(episode.durationSeconds) : null].filter(Boolean).join(' · ');
+  const title = itemTitle(episode);
+  return (
+    <ListRow
+      testID={'episode-' + episode.id}
+      icon={current ? 'volume-high-outline' : 'headset-outline'}
+      iconTone="accent"
+      title={title}
+      detail={detail}
+      accessibilityHint={episode.briefingId ? t('mobile.listen.openBriefing', { title }) : t('mobile.listen.playHint')}
+      onPress={() => (episode.briefingId ? router.push('/today/briefings/' + encodeURIComponent(episode.briefingId)) : void toggle())}
+      right={<PlayControl state={busy ? 'busy' : playing ? 'pause' : 'play'} onPress={() => void toggle()} accessibilityLabel={playing ? t('mobile.feed.pause', { title }) : t('mobile.feed.play', { title })} testID={'episode-play-' + episode.id} />}
+    />
+  );
 }
 
 /**
- * Listen: what is playing, the episode list (ready audio, `GET /v1.0/api/media?status=Ready`, newest first; tap to
- * play, or open the briefing), downloads, and the podcast feeds.
+ * Every ready episode, newest first (`GET /v1.0/api/media?status=Ready`), in Account > Listening: play or pause in
+ * place, or open the briefing. Today lists recent briefings with the same controls; this is the complete audio
+ * library that the Listen tab used to show. Episodes whose titles repeat show the time as well as the date.
  */
-export function ListenScreen() {
+export function EpisodesScreen() {
   const p = useTheme();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { client } = useAuth();
-  const { state } = usePlayer();
-  const play = useEpisodePlayer();
   const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(null);
   const episodes = useResource(() => mediaApi.list(client, { pageNumber: 1, pageSize: 50, sortBy: 'CreatedUtc', sortDirection: 'Descending', status: 'Ready' }), [client]);
   const items = listItems(episodes.data).filter((m) => m.status === 'Ready' || !m.status);
-  const start = async (episode) => {
-    setBusy(episode.id);
-    setError(null);
-    try {
-      await play(episode);
-      router.push('/listen/player');
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(null);
-    }
-  };
   return (
-    <Screen testID="listen-screen" wide refreshControl={<RefreshControl refreshing={episodes.refreshing} onRefresh={episodes.reload} tintColor={p.primary} />}>
-      <PageTitle title={t('mobile.tabs.listen')} />
-      {state.track ? (
-        <Card onPress={() => router.push('/listen/player')} accessibilityLabel={t('mobile.player.openPlayer', { title: state.track.title })} testID="listen-now-playing" style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <Image source={require('../../../assets/images/glyph.png')} style={{ width: 56, height: 56, borderRadius: radius.lg, backgroundColor: p.surfaceAlt }} accessible={false} />
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <T variant="overline">{t('mobile.player.nowPlaying')}</T>
-            <T variant="headline" numberOfLines={2}>
-              {state.track.title}
-            </T>
-          </View>
-          <Ionicons name={isActive(state) ? 'pause-circle' : 'play-circle'} size={44} color={p.primary} />
-        </Card>
-      ) : null}
-      <Columns
-        start={
-          <>
-      <SectionHeader title={t('mobile.listen.episodes')} />
+    <Screen testID="episodes-screen" refreshControl={<RefreshControl refreshing={episodes.refreshing} onRefresh={episodes.reload} tintColor={p.primary} />}>
+      <NowPlayingCard />
       {error ? <Banner kind="danger">{error}</Banner> : null}
       <ResourceView resource={episodes} feature={t('mobile.features.audio')} isEmpty={() => items.length === 0} empty={<EmptyState icon="headset-outline" title={t('mobile.listen.emptyTitle')} body={t('mobile.listen.emptyBody')} />}>
         <Card>
-          {items.map((m) => {
-            const when = m.completedUtc || m.createdUtc;
-            const detail = [when ? formatDate(when, i18n.language) : null, m.durationSeconds ? formatClock(m.durationSeconds) : null].filter(Boolean).join(' · ');
-            return (
-              <ListRow
-                key={m.id}
-                testID={'episode-' + m.id}
-                icon={busy === m.id ? 'hourglass-outline' : state.track && state.track.mediaId === m.id ? 'volume-high' : 'play'}
-                title={itemTitle(m)}
-                detail={detail}
-                accessibilityHint={t('mobile.listen.playHint')}
-                onPress={() => void start(m)}
-                right={
-                  m.briefingId ? (
-                    <IconButton icon="document-text-outline" testID={'episode-open-' + m.id} accessibilityLabel={t('mobile.listen.openBriefing', { title: itemTitle(m) })} onPress={() => router.push('/today/briefings/' + encodeURIComponent(m.briefingId))} />
-                  ) : null
-                }
-              />
-            );
-          })}
+          {items.map((m) => (
+            <EpisodeRow key={m.id} episode={m} items={items} onError={setError} />
+          ))}
         </Card>
       </ResourceView>
-          </>
-        }
-        end={
-          <>
-            <CatalogIssues compact audioOnly />
-            <SectionHeader title={t('mobile.listen.library')} />
-            <Card>
-              <ListRow icon="download-outline" iconTone="success" title={t('mobile.downloads.title')} detail={t('mobile.downloads.subtitle')} onPress={() => router.push('/listen/downloads')} />
-              <ListRow icon="radio-outline" iconTone="accent" title={t('mobile.listen.feeds')} detail={t('mobile.listen.feedsDetail')} onPress={() => router.push('/account/podcast')} testID="open-feeds" />
-              {__DEV__ ? <ListRow icon="construct-outline" iconTone="neutral" title={t('mobile.devPlayer.title')} detail={t('mobile.devPlayer.subtitle')} onPress={() => router.push('/listen/dev-player')} testID="open-dev-player" /> : null}
-            </Card>
-          </>
-        }
-      />
     </Screen>
   );
 }

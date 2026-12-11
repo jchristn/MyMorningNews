@@ -12,7 +12,7 @@ import { BriefingsScreen, TodayScreen } from '@/screens/today/TodayScreens';
 import { RunDetail } from '@/screens/topics/RunDetail';
 import { TopicWorkspace, TopicsScreen } from '@/screens/topics/TopicsScreens';
 import { WizardScreen } from '@/screens/topics/WizardScreen';
-import { MODEL_ERROR, page, renderSignedIn } from './renderApp';
+import { MODEL_ERROR, fakeAudioPlayer, page, renderSignedIn } from './renderApp';
 
 const NOW = '2026-11-19T22:41:36Z';
 
@@ -51,7 +51,7 @@ describe('Today', () => {
     let reads = 0;
     const { server } = await renderSignedIn(<TodayScreen />, {
       'GET /v1.0/api/editions': () => page([edition]),
-      'GET /v1.0/api/briefings': (call) => (call.url.includes('kind=Run') ? page([{ ...readyBriefing, id: 'brf_run', kind: 'Run', title: 'AI developer tools run' }]) : page([readyBriefing])),
+      'GET /v1.0/api/briefings': (call) => (call.url.includes('kind=Edition') ? page([readyBriefing]) : page([readyBriefing, { ...readyBriefing, id: 'brf_run', kind: 'Run', title: 'AI developer tools run' }])),
       'POST /v1.0/api/editions/edn_1/compose': () => ({ status: 202, body: { id: 'brf_new', kind: 'Edition', editionId: 'edn_1', title: 'Morning News', status: 'Queued' } }),
       'GET /v1.0/api/briefings/brf_new': () => {
         reads += 1;
@@ -73,6 +73,49 @@ describe('Today', () => {
     expect(screen.queryByTestId('today-overview')).toBeNull();
     const latest = server.calls.find((c) => c.key === 'GET /v1.0/api/briefings' && c.url.includes('kind=Edition'));
     expect(latest.url).toMatch(/status=Ready/);
+    // The recent list reads every kind and leaves the lead out.
+    const recent = server.calls.find((c) => c.key === 'GET /v1.0/api/briefings' && !c.url.includes('kind='));
+    expect(recent.url).toMatch(/status=Ready/);
+    expect(screen.queryByTestId('today-briefing-brf_1')).toBeNull();
+    expect(screen.getByTestId('today-briefing-brf_run')).toBeTruthy();
+  });
+
+  it('plays briefings in place: Listen on the lead, play on recent rows, Make audio where there is none, and Now playing', async () => {
+    const audio = fakeAudioPlayer();
+    const lead = { ...readyBriefing, mediaAssetId: 'med_1' };
+    const sameA = { ...readyBriefing, id: 'brf_a', kind: 'Edition', title: 'Morning News for Wednesday, December 2', composedUtc: '2026-12-02T22:30:00Z', mediaAssetId: 'med_a' };
+    const sameB = { ...sameA, id: 'brf_b', composedUtc: '2026-12-02T22:31:00Z', mediaAssetId: null };
+    const media = { media: { id: 'med_1', briefingId: 'brf_1', title: 'Morning News', status: 'Ready', artifactId: 'art_mp3', durationSeconds: 300 }, chapters: [] };
+    const { server, service } = await renderSignedIn(
+      <TodayScreen />,
+      {
+        'GET /v1.0/api/editions': () => page([edition]),
+        'GET /v1.0/api/briefings': (call) => (call.url.includes('kind=Edition') ? page([lead]) : page([lead, sameA, sameB])),
+        'GET /v1.0/api/media/med_1': () => ({ body: media }),
+        'GET /v1.0/api/media': () => page([{ id: 'med_a', briefingId: 'brf_a', title: 'Already listed', status: 'Ready' }, { id: 'med_old', briefingId: 'brf_old', title: 'Older episode', status: 'Ready', durationSeconds: 420, createdUtc: '2026-11-01T10:00:00Z' }]),
+        'POST /v1.0/api/briefings/brf_b/audio': () => ({ status: 202, body: { id: 'med_new', briefingId: 'brf_b', status: 'Queued' } }),
+      },
+      { createAudioPlayer: audio.createAudioPlayer },
+    );
+    await waitFor(() => expect(screen.getByTestId('today-latest-listen')).toBeTruthy());
+    expect(screen.getByTestId('today-latest-read')).toBeTruthy();
+    // Recent episodes offers audio not already on Today, and See all opens every episode in Account > Listening.
+    await waitFor(() => expect(screen.getByTestId('episode-med_old')).toBeTruthy());
+    expect(screen.queryByTestId('episode-med_a')).toBeNull();
+    await fireEvent.press(screen.getByTestId('today-episodes-all'));
+    expect(router.push).toHaveBeenCalledWith('/account/episodes');
+    // Two briefings with the same title read differently: each shows its composed time.
+    const label = (id) => screen.getByTestId('today-briefing-' + id).props.accessibilityLabel;
+    expect(label('brf_a')).not.toEqual(label('brf_b'));
+    expect(screen.getByTestId('today-play-brf_a')).toBeTruthy();
+    expect(screen.getByTestId('today-play-brf_b').props.accessibilityLabel).toMatch(/^Make audio/);
+    await fireEvent.press(screen.getByTestId('today-play-brf_b'));
+    await waitFor(() => expect(server.count('POST /v1.0/api/briefings/brf_b/audio')).toBe(1));
+    await waitFor(() => expect(screen.getByTestId('today-play-brf_b').props.accessibilityLabel).toMatch(/^Making audio/));
+    await fireEvent.press(screen.getByTestId('today-latest-listen'));
+    await waitFor(() => expect(service.getState().track).toMatchObject({ briefingId: 'brf_1', mediaId: 'med_1' }));
+    await waitFor(() => expect(screen.getByTestId('now-playing')).toBeTruthy());
+    await act(() => service.stop());
   });
 });
 

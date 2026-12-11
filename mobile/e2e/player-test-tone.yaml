@@ -1,4 +1,4 @@
-# Player spike flow (Maestro, development builds only): sign in, open Listen > Developer player, play the bundled
+# Player spike flow (Maestro, development builds only): sign in, open Account > Listening > Developer player, play the bundled
 # test tone, skip, change speed, jump chapters, set the sleep timer, then send the app to the background so the
 # lock screen and notification controls can be checked. Run from mobile/qa/:
 #   maestro test -e SERVER=http://127.0.0.1:12100 ../e2e/player-test-tone.yaml
@@ -36,9 +36,12 @@ env:
       - tapOn:
           text: "Not Now"
           optional: true
-- tapOn: "Listen.*"
+- tapOn: "Account.*"
+- scrollUntilVisible:
+    element:
+      id: "account-developer"
 - tapOn:
-    id: "open-dev-player"
+    id: "account-developer"
 - tapOn:
     id: "dev-load-tone"
 - assertVisible:

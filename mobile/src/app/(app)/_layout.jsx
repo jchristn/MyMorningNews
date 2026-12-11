@@ -34,8 +34,6 @@ export default function AppLayout() {
     'today/new-request': t('mobile.requests.new'),
     'today/notifications': t('mobile.inbox.title'),
     'listen/player': t('mobile.player.title'),
-    'listen/downloads': t('mobile.downloads.title'),
-    'listen/dev-player': t('mobile.devPlayer.title'),
     'topics/new': t('mobile.topics.new'),
     'topics/[topicId]': t('mobile.topics.workspace'),
     'topics/editions/index': t('mobile.editions.title'),

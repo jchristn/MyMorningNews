@@ -145,9 +145,11 @@ export function mapDeepLink(input) {
     case 'one-time':
       if (second === 'new') return '/today/new-request';
       return second ? '/today/requests/' + enc(second) : '/today/requests';
+    // Listen was merged into Today (/listen/player and the other nested listen routes pass through above).
     case 'listen':
+      return '/today';
     case 'podcast':
-      return '/listen';
+      return '/account/podcast';
     case 'insights':
       return third || !second ? '/insights' : ['relevance', 'accuracy', 'feedback', 'preferences', 'usage'].includes(second) ? '/insights/' + second : '/insights';
     case 'account':

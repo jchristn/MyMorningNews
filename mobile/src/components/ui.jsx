@@ -296,8 +296,8 @@ export function Field({ label, hint, error, style, testID, ...input }) {
  */
 export function ListRow({ title, detail, icon, iconTone, onPress, accessibilityLabel, accessibilityHint, destructive, right, testID, selected, detailLines = 2 }) {
   const p = useTheme();
-  const content = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingVertical: spacing.sm + 2 }}>
+  const body = (
+    <>
       {icon ? <IconTile icon={icon} tone={destructive ? 'danger' : iconTone || 'primary'} size={32} /> : null}
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <T style={destructive ? { color: p.danger } : null}>{title}</T>
@@ -307,12 +307,18 @@ export function ListRow({ title, detail, icon, iconTone, onPress, accessibilityL
           </T>
         ) : null}
       </View>
-      {right}
-      {onPress && !right ? <Ionicons name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={p.borderStrong} /> : null}
-    </View>
+    </>
   );
-  if (!onPress) return <View testID={testID}>{content}</View>;
-  return (
+  const rowStyle = { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingVertical: spacing.sm + 2 };
+  if (!onPress) {
+    return (
+      <View testID={testID} style={rowStyle}>
+        {body}
+        {right}
+      </View>
+    );
+  }
+  const pressable = (style) => (
     <Pressable
       testID={testID}
       onPress={onPress}
@@ -320,11 +326,27 @@ export function ListRow({ title, detail, icon, iconTone, onPress, accessibilityL
       accessibilityLabel={accessibilityLabel || (detail ? title + ', ' + detail : title)}
       accessibilityHint={accessibilityHint}
       accessibilityState={selected ? { selected: true } : undefined}
-      style={({ pressed }) => [{ paddingHorizontal: spacing.xs, borderRadius: radius.lg }, selected ? { backgroundColor: p.primarySoft } : null, pressed ? { backgroundColor: p.surfaceAlt } : null]}
+      style={({ pressed }) => [{ paddingHorizontal: spacing.xs, borderRadius: radius.lg }, style, selected ? { backgroundColor: p.primarySoft } : null, pressed ? { backgroundColor: p.surfaceAlt } : null]}
     >
-      {content}
+      {style ? body : (
+        <View style={rowStyle}>
+          {body}
+          <Ionicons name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={p.borderStrong} />
+        </View>
+      )}
     </Pressable>
   );
+  // A trailing control (play, remove) is its own accessibility element beside the row's main action, not inside it,
+  // so screen readers reach both.
+  if (right) {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+        {pressable({ flex: 1, minWidth: 0, ...rowStyle })}
+        {right}
+      </View>
+    );
+  }
+  return pressable(null);
 }
 ROW_TYPES.add(ListRow);
 

@@ -127,7 +127,7 @@ in the owner's `Lattice AI/APPLE.md`, and this app's store and hosting records i
     running: Make audio on a briefing, wait for it, Listen, lock the screen (title, artwork, play and pause, back 15,
     forward 30 on the lock screen and in the Android media notification), switch apps for more than three minutes,
     seek from the chapter list, and check that the section being read is marked in the reader. Then Download, turn on
-    airplane mode, and play it from Listen > Downloads. Jest covers the flow with a fake player; no device or
+    airplane mode, and play it from Account > Listening > Downloads. Jest covers the flow with a fake player; no device or
     simulator was run for this change.
 25. **Podcast app handoff.** Create a feed in Account > Podcast feeds against the hosted HTTPS server and tap Open in
     Podcasts on iOS (`podcast://`) and Android (`pcast://`; Pocket Casts, AntennaPod, or Podcast Addict must be

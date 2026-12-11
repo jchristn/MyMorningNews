@@ -1,5 +1,7 @@
 # App Store and Google Play submission form
 
+Release update (2026-12-11): build 15 merges the Listen tab into Today (four tabs) and moves episodes, downloads, and podcast feeds to Account > Listening. iOS build 15 was uploaded to TestFlight; Android build 15 is on Google Play internal testing.
+
 Release update (2026-12-10, later): build 14 carries the centered splash, the aligned System briefings pager, and the app-wide design pass. iOS build 14 was uploaded to TestFlight; Android build 14 is on Google Play internal testing.
 
 Release update (2026-12-10): approved build 13 fixes translation keys shown as raw text. iOS build 13 was uploaded to TestFlight; Android build 13 is on Google Play internal testing and on closed testing (Alpha), the app's first release sent for Google review.
@@ -65,7 +67,7 @@ be re-checked against the release build at submission.
 | G | Developer account | Organization account | Lattice AI LLC | `[x]` Ready; account ID in `mobile/store-private.local.md` |
 | A+G | D-U-N-S number | Organization enrollment | On file for Lattice AI LLC | `[x]` Apple organization enrollment complete (TestFlight builds 9 to 11 delivered) |
 | A+G | Version | Numbers only on the stores | `0.1.0` (`app.config.js` `version`); release label `0.1.0-alpha` in `extra.releaseVersion` | No change without owner approval |
-| A | Build number | String | `BUILD_NUMBER` in `mobile/app.config.js` (14 is the latest delivered) | Each new build number needs owner approval |
+| A | Build number | String | `BUILD_NUMBER` in `mobile/app.config.js` (15 is the latest delivered) | Each new build number needs owner approval |
 | G | Version code | Integer | Same `BUILD_NUMBER` | Same |
 | A | Copyright | Year and holder | `2026 Lattice AI LLC` | `[x]` Approved |
 | A+G | Support URL | Public page with contact details | `https://mymorningnews.ai/support.html` | |

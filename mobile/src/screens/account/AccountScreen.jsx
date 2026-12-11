@@ -20,6 +20,7 @@ import { PasswordSection } from './PasswordSection';
 import { PlanSection, RedeemSection } from './PlanSections';
 import { BillingSection } from './BillingSection';
 import { ProvidersSection } from './ProvidersSection';
+import { DevPlayerScreen, DownloadsScreen, EpisodesScreen } from '../listen/ListenScreens';
 import { PodcastSection } from './PodcastSection';
 import { AppearanceSection, LanguageSection, SecuritySection } from './PreferenceSections';
 import { ProfileSection } from './ProfileSection';
@@ -42,7 +43,10 @@ export const ACCOUNT_SECTIONS = [
   { key: 'usage', icon: 'stats-chart-outline', group: 'account', tone: 'info', Component: UsageScreen },
   { key: 'notifications', icon: 'notifications-outline', group: 'delivery', tone: 'danger', Component: NotificationsSection },
   { key: 'email', icon: 'mail-outline', group: 'delivery', Component: NotificationsSection, hidden: true },
-  { key: 'podcast', icon: 'radio-outline', group: 'delivery', tone: 'accent', Component: PodcastSection, requires: 'audio' },
+  { key: 'episodes', icon: 'headset-outline', group: 'listening', tone: 'accent', Component: EpisodesScreen, requires: 'audio' },
+  { key: 'downloads', icon: 'download-outline', group: 'listening', tone: 'success', Component: DownloadsScreen },
+  { key: 'podcast', icon: 'radio-outline', group: 'listening', tone: 'accent', Component: PodcastSection, requires: 'audio' },
+  { key: 'developer', icon: 'construct-outline', group: 'listening', tone: 'neutral', Component: DevPlayerScreen, requires: 'dev' },
   { key: 'language', icon: 'language-outline', group: 'app', tone: 'info', Component: LanguageSection },
   { key: 'appearance', icon: 'contrast-outline', group: 'app', tone: 'neutral', Component: AppearanceSection },
   { key: 'security', icon: 'finger-print-outline', group: 'app', tone: 'success', Component: SecuritySection },
@@ -52,7 +56,7 @@ export const ACCOUNT_SECTIONS = [
   { key: 'delete', icon: 'trash-outline', group: 'data', Component: DeleteSection, destructive: true },
 ];
 
-const GROUPS = ['account', 'delivery', 'app', 'data'];
+const GROUPS = ['account', 'listening', 'delivery', 'app', 'data'];
 
 /** Up to two initials for the avatar: first and last name, or the first letter of the email. */
 export function initials(user) {
@@ -65,12 +69,13 @@ export function initials(user) {
 /** Menu rows for the server's switches (client config). */
 export function visibleSections(config) {
   const audio = !config || config.audioEnabled !== false;
-  return ACCOUNT_SECTIONS.filter((s) => !s.hidden && (s.requires !== 'audio' || audio));
+  return ACCOUNT_SECTIONS.filter((s) => !s.hidden && (s.requires !== 'audio' || audio) && (s.requires !== 'dev' || __DEV__));
 }
 
 /**
- * Account: profile, password, plan and promotional codes, usage, notifications (email, phone, and in-app), podcast feeds,
- * language, theme, lock, server, about, export, delete, and sign out.
+ * Account: profile, password, plan and promotional codes, usage, Listening (every episode, downloads, podcast feeds, and
+ * in development builds the test-tone player), notifications (email, phone, and in-app), language, theme, lock,
+ * server, about, export, delete, and sign out.
  */
 export function AccountScreen() {
   const p = useTheme();

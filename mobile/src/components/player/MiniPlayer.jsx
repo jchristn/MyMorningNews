@@ -30,7 +30,7 @@ export function MiniPlayer() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, minHeight: 56 }}>
         <Pressable
           style={{ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center' }}
-          onPress={() => (state.track ? router.push('/listen/player') : router.push('/listen'))}
+          onPress={() => (state.track ? router.push('/listen/player') : router.push('/account/episodes'))}
           accessibilityRole="button"
           accessibilityLabel={state.track ? t('mobile.player.openPlayer', { title: state.track.title }) : t('mobile.player.nothingPlaying')}
         >

@@ -343,13 +343,13 @@
       "route": "/listen",
       "group": "Briefings",
       "status": "implemented",
-      "screen": "app/(app)/(tabs)/listen/index.jsx",
+      "screen": "app/(app)/(tabs)/today/index.jsx",
       "api": [
         "GET /v1.0/api/media",
         "GET /v1.0/api/media/{id}",
         "GET /v1.0/api/artifacts/{id}/content"
       ],
-      "notes": "Ready episodes newest first (tap to play with chapters, or open the briefing), the full player (listen/player.jsx), downloads with offline playback and storage management (listen/downloads.jsx), and a link to the podcast feeds. Background audio and lock-screen controls through expo-audio."
+      "notes": "Merged into Today (there is no Listen tab; /listen redirects to Today): the latest briefing has Listen beside Read now, every recent briefing and system briefing issue has a play or pause control (or Make audio when it has none), downloaded briefings are marked, and Now playing sits under the greeting. Account > Listening keeps every ready episode newest first (account/episodes.jsx), downloads with offline playback and storage management (account/downloads.jsx), the podcast feeds, and the developer test-tone player in development builds. The full player stays at listen/player.jsx. Background audio and lock-screen controls through expo-audio."
     },
     {
       "route": "/templates",

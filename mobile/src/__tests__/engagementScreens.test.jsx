@@ -7,7 +7,7 @@ import { PlanSection, RedeemSection } from '@/screens/account/PlanSections';
 import { PodcastSection } from '@/screens/account/PodcastSection';
 import { AccountScreen } from '@/screens/account/AccountScreen';
 import { AccuracyScreen, FeedbackInsightsScreen, InsightsScreen, PreferencesScreen, RelevanceScreen } from '@/screens/insights/InsightsScreens';
-import { DownloadsScreen, ListenScreen } from '@/screens/listen/ListenScreens';
+import { DownloadsScreen, EpisodesScreen } from '@/screens/listen/ListenScreens';
 import { FindingDetail, FindingsScreen } from '@/screens/research/FindingScreens';
 import { PredictionsScreen } from '@/screens/research/PredictionScreens';
 import { SuggestionsScreen } from '@/screens/research/SuggestionsScreen';
@@ -257,11 +257,11 @@ describe('Briefing audio', () => {
   });
 });
 
-describe('Listen', () => {
-  it('lists ready episodes and plays one with its chapters', async () => {
+describe('Listening (Account)', () => {
+  it('lists every ready episode, plays and pauses one in place with its chapters, and opens its briefing', async () => {
     const audio = fakeAudioPlayer();
     const { server, service } = await renderSignedIn(
-      <ListenScreen />,
+      <EpisodesScreen />,
       {
         'GET /v1.0/api/media': () => page([EPISODE]),
         'GET /v1.0/api/media/med_1': () => ({ body: MEDIA }),
@@ -270,14 +270,26 @@ describe('Listen', () => {
     );
     await waitFor(() => expect(screen.getByTestId('episode-med_1')).toBeTruthy());
     expect(server.calls.find((c) => c.key === 'GET /v1.0/api/media').url).toMatch(/status=Ready/);
-    await fireEvent.press(screen.getByTestId('episode-med_1'));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/listen/player'));
+    await fireEvent.press(screen.getByTestId('episode-play-med_1'));
+    await waitFor(() => expect(service.getState().track).toBeTruthy());
     expect(service.getState().track.chapters).toHaveLength(2);
-    await fireEvent.press(screen.getByTestId('episode-open-med_1'));
+    expect(router.push).not.toHaveBeenCalledWith('/listen/player');
+    await waitFor(() => expect(screen.getByTestId('now-playing')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('episode-med_1'));
     expect(router.push).toHaveBeenCalledWith('/today/briefings/brf_1');
-    await fireEvent.press(screen.getByTestId('open-feeds'));
-    expect(router.push).toHaveBeenCalledWith('/account/podcast');
     await act(() => service.stop());
+  });
+
+  it('shows the time as well as the date when two episodes share a title', async () => {
+    const second = { ...EPISODE, id: 'med_2', completedUtc: '2026-11-19T22:41:36Z', createdUtc: '2026-11-19T22:41:36Z' };
+    const first = { ...EPISODE, id: 'med_3', completedUtc: '2026-11-19T21:05:00Z', createdUtc: '2026-11-19T21:05:00Z' };
+    const other = { ...EPISODE, id: 'med_4', title: 'Another title', completedUtc: '2026-11-19T21:05:00Z', createdUtc: '2026-11-19T21:05:00Z' };
+    await renderSignedIn(<EpisodesScreen />, { 'GET /v1.0/api/media': () => page([second, first, other]) });
+    await waitFor(() => expect(screen.getByTestId('episode-med_2')).toBeTruthy());
+    const detail = (id) => screen.getByTestId('episode-' + id).props.accessibilityLabel;
+    expect(detail('med_2')).not.toEqual(detail('med_3'));
+    expect(detail('med_2')).toMatch(/\d:\d\d/);
+    expect(detail('med_4')).not.toMatch(/\d:\d\d\s?[AP]M/);
   });
 
   it('plays a download offline from the downloads screen', async () => {

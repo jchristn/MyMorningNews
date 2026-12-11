@@ -58,8 +58,11 @@ env:
 - assertVisible:
     id: "briefings-screen"
 - takeScreenshot: 03-briefings
-- tapOn: "Listen.*"
-- takeScreenshot: 04-listen
+- tapOn: "Account.*"
+- scrollUntilVisible:
+    element:
+      id: "account-episodes"
+- takeScreenshot: 04-account-listening
 - tapOn: "Topics.*"
 - takeScreenshot: 05-topics
 - tapOn: "Insights.*"

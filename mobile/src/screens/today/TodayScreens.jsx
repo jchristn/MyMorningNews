@@ -1,11 +1,13 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { listItems } from '@/api/client';
-import { briefingsApi, editionsApi } from '@/api/research';
+import { briefingsApi, editionsApi, mediaApi } from '@/api/research';
 import { ChipGroup } from '@/components/Chips';
+import { useAudioEnabled } from '@/components/player/BriefingAudio';
+import { BriefingPlayControl, NowPlayingCard, feedWhen, useBriefingPlayback, useDownloadedIds } from '@/components/player/FeedAudio';
 import { ResourceView } from '@/components/states';
 import { Banner, BusyLine, Button, Card, Columns, IconTile, ListRow, PageTitle, Screen, SectionHeader, T } from '@/components/ui';
 import { BRIEFING_STATUS_TONES, PENDING_BRIEFING_STATUSES } from '@/lib/enums';
@@ -17,6 +19,7 @@ import { useTheme } from '@/theme/ThemeContext';
 import { MIN_TOUCH, brand, elevation, radius, spacing } from '@/theme/palette';
 import { CatalogIssues } from '../catalog/CatalogScreens';
 import { ItemCard } from '../common/DetailScreen';
+import { EpisodeRow } from '../listen/ListenScreens';
 import { TodayOverview } from '../insights/InsightsScreens';
 import { NotificationBell } from '../notifications/NotificationsScreen';
 import { ResourceListScreen } from '../common/ResourceListScreen';
@@ -28,17 +31,25 @@ const NEWEST = { pageNumber: 1, sortBy: 'createdUtc', sortDirection: 'Descending
 
 export const briefingHref = (id) => '/today/briefings/' + encodeURIComponent(id);
 
-/** Load what Today shows: the user's editions, the latest ready edition briefing, and recent ready run briefings. */
+/** How many recent briefings Today lists under the lead (every kind, newest first, the lead left out). */
+export const TODAY_RECENT_COUNT = 6;
+
+/**
+ * Load what Today shows: the user's editions, the latest ready edition briefing (the lead), and the most recent
+ * ready briefings of every kind (editions, topic runs, and one-time requests) other than the lead.
+ */
 export async function loadToday(client, userId) {
-  const [editions, latest, runs] = await Promise.all([
+  const [editions, latest, recent] = await Promise.all([
     editionsApi.list(client, { pageNumber: 1, pageSize: 20, sortBy: 'createdUtc', sortDirection: 'Ascending' }),
     briefingsApi.list(client, { ...NEWEST, pageSize: 1, kind: 'Edition', status: 'Ready' }),
-    briefingsApi.list(client, { ...NEWEST, pageSize: 5, kind: 'Run', status: 'Ready' }),
+    briefingsApi.list(client, { ...NEWEST, pageSize: TODAY_RECENT_COUNT + 1, status: 'Ready' }),
   ]);
   // Administrators list every user's editions; Today composes the signed-in user's own.
   const all = listItems(editions);
   const mine = userId ? all.filter((e) => !e.userId || e.userId === userId) : all;
-  return { editions: mine.length ? mine : all, latest: listItems(latest)[0] || null, runs: listItems(runs) };
+  const lead = listItems(latest)[0] || null;
+  const others = listItems(recent).filter((b) => !lead || b.id !== lead.id).slice(0, TODAY_RECENT_COUNT);
+  return { editions: mine.length ? mine : all, latest: lead, recent: others };
 }
 
 /**
@@ -152,37 +163,121 @@ function LatestCard({ latest, hasEditions }) {
     );
   }
   const meta = [formatDate(latest.composedUtc || latest.createdUtc, i18n.language, { dateStyle: 'full' }), latest.readMinutes ? t('mobile.reader.readMinutes', { count: latest.readMinutes }) : null].filter(Boolean).join(' · ');
+  const open = () => router.push(briefingHref(latest.id));
   return (
-    <Pressable
-      testID="today-latest"
-      onPress={() => router.push(briefingHref(latest.id))}
-      accessibilityRole="button"
-      accessibilityLabel={t('mobile.today.openBriefing', { title: latest.title })}
-      style={({ pressed }) => [{ backgroundColor: p.heroStart, borderRadius: radius.xxl, padding: spacing.xl, gap: spacing.md, overflow: 'hidden' }, elevation(p, 2), pressed ? { opacity: 0.94, transform: [{ scale: 0.99 }] } : null]}
-    >
+    <View testID="today-latest-card" style={[{ backgroundColor: p.heroStart, borderRadius: radius.xxl, padding: spacing.xl, gap: spacing.md, overflow: 'hidden' }, elevation(p, 2)]}>
       <View style={{ position: 'absolute', top: -70, end: -50, width: 200, height: 200, borderRadius: 100, backgroundColor: p.onHero, opacity: 0.08 }} />
       <View style={{ position: 'absolute', bottom: -90, start: -60, width: 220, height: 220, borderRadius: 110, backgroundColor: p.heroEnd, opacity: 0.6 }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Ionicons name="sunny" size={16} color={brand.gold} />
-        <T variant="overline" style={{ color: p.onHeroMuted }}>
-          {t('mobile.today.latest')}
-        </T>
-      </View>
-      <T variant="title1" style={{ color: p.onHero }} numberOfLines={4}>
-        {latest.title}
-      </T>
-      <T variant="subhead" style={{ color: p.onHeroMuted }}>
-        {meta}
-      </T>
-      <View style={{ flexDirection: 'row', marginTop: spacing.xs }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: p.onHero, borderRadius: radius.pill, paddingHorizontal: spacing.lg, minHeight: MIN_TOUCH }}>
-          <Ionicons name="book-outline" size={18} color={p.heroStart} />
-          <T variant="headline" style={{ color: p.heroStart }}>
-            {t('mobile.today.read')}
+      <Pressable testID="today-latest" onPress={open} accessibilityRole="button" accessibilityLabel={t('mobile.today.openBriefing', { title: latest.title })} style={({ pressed }) => ({ gap: spacing.md, opacity: pressed ? 0.85 : 1 })}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <Ionicons name="sunny" size={16} color={brand.gold} />
+          <T variant="overline" style={{ color: p.onHeroMuted }}>
+            {t('mobile.today.latest')}
           </T>
         </View>
+        <T variant="title1" style={{ color: p.onHero }} numberOfLines={4}>
+          {latest.title}
+        </T>
+        <T variant="subhead" style={{ color: p.onHeroMuted }}>
+          {meta}
+        </T>
+      </Pressable>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs }}>
+        <HeroButton icon="book-outline" title={t('mobile.today.read')} onPress={open} filled testID="today-latest-read" />
+        <HeroListen briefing={latest} />
       </View>
+    </View>
+  );
+}
+
+/** A pill on the hero panel: filled white (the primary action) or outlined. */
+function HeroButton({ icon, title, onPress, filled, busy, accessibilityLabel, testID }) {
+  const p = useTheme();
+  const color = filled ? p.heroStart : p.onHero;
+  return (
+    <Pressable
+      testID={testID}
+      onPress={busy ? undefined : onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || title}
+      accessibilityState={{ busy: Boolean(busy) }}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: filled ? p.onHero : 'transparent', borderColor: p.onHeroMuted, borderWidth: filled ? 0 : 1.5, borderRadius: radius.pill, paddingHorizontal: spacing.lg, minHeight: MIN_TOUCH, opacity: pressed ? 0.8 : 1 })}
+    >
+      {busy ? <ActivityIndicator size="small" color={color} /> : <Ionicons name={icon} size={18} color={color} />}
+      <T variant="headline" style={{ color }}>
+        {title}
+      </T>
     </Pressable>
+  );
+}
+
+/** Listen on the hero: play or pause the lead briefing's audio, or make it when there is none yet. */
+function HeroListen({ briefing }) {
+  const { t } = useTranslation();
+  const playback = useBriefingPlayback(briefing);
+  if (!playback) return null;
+  const titles = { play: t('mobile.briefing.listen'), busy: t('mobile.briefing.listen'), pause: t('mobile.player.pause'), make: t('mobile.audio.make'), making: t('mobile.feed.makingShort') };
+  const icons = { play: 'play', busy: 'play', pause: 'pause', make: 'mic-outline', making: 'hourglass-outline' };
+  return <HeroButton icon={icons[playback.state]} title={titles[playback.state]} busy={playback.state === 'busy'} onPress={() => void playback.onPress()} accessibilityLabel={playback.label} testID="today-latest-listen" />;
+}
+
+/** How many ready episodes Today offers under the recent briefings. */
+export const TODAY_EPISODE_COUNT = 3;
+
+/**
+ * The newest ready episodes that are not already on Today as a briefing (audio is often made for older briefings), so
+ * there is always something to play here; See all opens every episode in Account > Listening. Nothing when there are
+ * none or the server has no audio.
+ */
+function RecentEpisodes({ exclude }) {
+  const { t } = useTranslation();
+  const { client } = useAuth();
+  const enabled = useAudioEnabled();
+  const [error, setError] = useState(null);
+  const episodes = useResource(() => (enabled ? mediaApi.list(client, { pageNumber: 1, pageSize: TODAY_EPISODE_COUNT + 6, sortBy: 'CreatedUtc', sortDirection: 'Descending', status: 'Ready' }) : Promise.resolve(null)), [client, enabled]);
+  const items = listItems(episodes.data)
+    .filter((m) => (m.status === 'Ready' || !m.status) && !(m.briefingId && exclude.has(m.briefingId)))
+    .slice(0, TODAY_EPISODE_COUNT);
+  if (!items.length) return null;
+  return (
+    <View style={{ gap: spacing.sm }} testID="today-episodes">
+      <SectionHeader title={t('mobile.today.episodes')} actionLabel={t('mobile.common.seeAll')} onAction={() => router.push('/account/episodes')} actionTestID="today-episodes-all" />
+      {error ? <Banner kind="danger">{error}</Banner> : null}
+      <Card>
+        {items.map((m) => (
+          <EpisodeRow key={m.id} episode={m} items={items} onError={setError} />
+        ))}
+      </Card>
+    </View>
+  );
+}
+
+/** Recent briefings of every kind, each with its play control and whether it is downloaded on this device. */
+function RecentBriefings({ items }) {
+  const { t, i18n } = useTranslation();
+  const downloaded = useDownloadedIds();
+  return (
+    <>
+      <SectionHeader title={t('mobile.today.recentRuns')} actionLabel={t('mobile.common.seeAll')} onAction={() => router.push('/today/briefings')} />
+      <Card testID="today-runs">
+        {items.map((b) => {
+          const when = feedWhen(b, items, i18n.language, (x) => x.composedUtc || x.createdUtc, 'dateTime');
+          const detail = [when, downloaded.has(b.id) ? t('mobile.feed.downloaded') : null].filter(Boolean).join(' · ');
+          return (
+            <ListRow
+              key={b.id}
+              testID={'today-briefing-' + b.id}
+              icon={b.kind === 'Edition' ? 'calendar-outline' : b.kind === 'OneTime' ? 'sparkles-outline' : 'newspaper-outline'}
+              iconTone={b.kind === 'OneTime' ? 'accent' : 'primary'}
+              title={b.title}
+              detail={detail}
+              onPress={() => router.push(briefingHref(b.id))}
+              right={<BriefingPlayControl briefing={b} testID={'today-play-' + b.id} />}
+            />
+          );
+        })}
+      </Card>
+    </>
   );
 }
 
@@ -241,7 +336,7 @@ function Shortcuts() {
  */
 export function TodayScreen() {
   const p = useTheme();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { client, state } = useAuth();
   const userId = state.user ? state.user.id : null;
   const today = useResource(() => loadToday(client, userId), [client, userId]);
@@ -262,16 +357,8 @@ export function TodayScreen() {
         <>
           <LatestCard latest={data.latest} hasEditions={editions.length > 0} />
           {chosen ? <ComposeCard editions={editions} chosen={chosen} onChoose={setEditionId} compose={compose} /> : null}
-          {data.runs.length ? (
-            <>
-              <SectionHeader title={t('mobile.today.recentRuns')} actionLabel={t('mobile.common.seeAll')} onAction={() => router.push('/today/briefings')} />
-              <Card testID="today-runs">
-                {data.runs.map((b) => (
-                  <ListRow key={b.id} icon="newspaper-outline" title={b.title} detail={formatDateTime(b.composedUtc || b.createdUtc, i18n.language)} onPress={() => router.push(briefingHref(b.id))} />
-                ))}
-              </Card>
-            </>
-          ) : null}
+          {data.recent.length ? <RecentBriefings items={data.recent} /> : null}
+          <RecentEpisodes exclude={new Set([data.latest ? data.latest.id : null].concat(data.recent.map((b) => b.id)).filter(Boolean))} />
         </>
       )}
     </ResourceView>
@@ -280,6 +367,7 @@ export function TodayScreen() {
   return (
     <Screen testID="today-screen" wide refreshControl={<RefreshControl refreshing={today.refreshing} onRefresh={refresh} tintColor={p.primary} />}>
       <TodayHeader user={state.user} />
+      <NowPlayingCard />
       <TopicReviewBanner heading showOpen refreshKey={refreshKey} />
       <PushPromptCard />
       <Columns

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { initI18n } from '@/i18n/runtime';
 import { Pager } from '@/components/ui';
-import { initials } from '@/screens/account/AccountScreen';
+import { initials, visibleSections } from '@/screens/account/AccountScreen';
 import { greetingKey, greetingName } from '@/screens/today/TodayScreens';
 import { CONTENT_MAX_WIDTH, MIN_TOUCH, SPLASH_LOGO_SIZE, brand, dark, elevation, light, radius, spacing, type } from '@/theme/palette';
 
@@ -87,5 +87,17 @@ describe('Account avatar initials', () => {
     expect(initials({ firstName: 'Ada' })).toBe('A');
     expect(initials({ email: 'admin@example.com' })).toBe('A');
     expect(initials(null)).toBe('');
+  });
+});
+
+describe('Account > Listening (the former Listen tab)', () => {
+  const listening = (config) => visibleSections(config).filter((s) => s.group === 'listening').map((s) => s.key);
+
+  it('holds every episode, downloads, podcast feeds, and in development builds the test-tone player', () => {
+    expect(listening(null)).toEqual(['episodes', 'downloads', 'podcast', 'developer']);
+  });
+
+  it('keeps downloads on a server without audio', () => {
+    expect(listening({ audioEnabled: false })).toEqual(['downloads', 'developer']);
   });
 });

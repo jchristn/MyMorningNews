@@ -54,7 +54,7 @@ emulators, and free personal-team signing are in [docs/MOBILE_DEVICE_TESTING.md]
 
 ## Audio player
 
-`src/player/` is one `PlayerService` (the Listen tab, the mini player, and the lock screen share it) over
+`src/player/` is one `PlayerService` (Today's play controls, the mini player, and the lock screen share it) over
 **`expo-audio`**, with a pure state machine (`machine.js`) that the tests drive: play and pause, back 15 and forward
 30 seconds, scrubbing (tap, drag, or the accessibility adjust actions), speed 0.75x to 2x with pitch correction,
 chapters (marks on the scrubber, previous and next, a chapter list), a sleep timer (minutes, end of chapter, end of
@@ -75,9 +75,9 @@ module to keep in step. The spike results are recorded in "Verification" below.
 
 The briefing reader makes, plays, and downloads a briefing's audio, lists its chapters (tap to play from one), and
 marks the section being read aloud (a chapter names its briefing section, or matches a heading by title). A download
-keeps the episode ID and chapters beside the file, so it plays offline from Listen > Downloads, and a remade episode is
+keeps the episode ID and chapters beside the file, so it plays offline from Account > Listening > Downloads, and a remade episode is
 not mistaken for the downloaded one. Development builds also have a hidden **Developer
-player** (Listen > Developer player) that plays a bundled four-minute test tone (`assets/audio/test-tone.m4a`, four
+player** (Account > Listening > Developer player) that plays a bundled four-minute test tone (`assets/audio/test-tone.m4a`, four
 one-minute chapters, a beep every ten seconds; regenerate with `npm run assets:tone`). The tone is resolved to an
 empty module in release bundles (`metro.config.js`), so it never ships.
 
@@ -92,7 +92,10 @@ explains that the server asks for a check the app cannot show and opens the web 
 same origin on the hosted service) in the in-app browser, then the person comes back and signs in. Adding
 `react-native-webview` only for this was not worth a native module.
 
-Phones use five root tabs (Today, Listen, Topics, Insights, Account) inside one shared native stack.
+Phones use four root tabs (Today, Topics, Insights, Account) inside one shared native stack. There is no Listen tab:
+Today is the one feed, and every briefing plays in place there. `/listen` and the `mymorningnews://listen` link open
+Today, the old `/listen/downloads` and `/listen/dev-player` routes redirect to Account, and the full player stays at
+`/listen/player`.
 Secondary screens preserve the tab or detail that opened them: header Back, the iOS swipe gesture, and Android
 Back unwind that history. Direct detail links have a root-tab back destination. Tablets and windows 768 points and
 wider show split views (the briefing, finding, prediction, request, topic, and edition lists beside their detail, and
@@ -115,19 +118,25 @@ for light and dark (surfaces, hero, soft tones, separators); soft shadows in lig
 mode. Root tabs open with a large page title. Cards holding only list rows render as an inset grouped list with icon
 tiles. Buttons come in primary, tonal, secondary, danger, and ghost, 48 points tall (54 for large). Lists that page
 use the shared `Pager` (Previous, the position, and Next centered on one row). Tablets and windows 768 points and
-wider lay Today, Listen, and Insights out in two columns (`Columns`).
+wider lay Today and Insights out in two columns (`Columns`). Feed rows put a round 40-point play control (44-point
+target) beside the row's main action as a separate accessibility element: play or pause, Make audio (microphone)
+when a briefing has none and the server makes audio, or an hourglass while it is being made.
 
-- **Listen:** ready episodes (tap to play, or open the briefing), the full player, downloads that play offline, and a
-  link to the podcast feeds.
 - **Insights:** the overview tiles (runs, findings shown and rated, relevance precision, prediction accuracy, and feedback) for 30, 90, or 365 days, then Relevance (tiles, precision over time, by topic, tier, dimension, and source, and evidence quality),
   Accuracy (tiles and the calibration diagram), Feedback (volume, channels including MCP clients, themes, suggestion outcomes, and the history
   with edit and retract), Learned preferences, and Your usage.
-- **Account:** profile, password, Plan and codes (with Redeem), usage, notifications, Email preferences, Podcast feeds,
-  language, appearance, app lock, server, about, export, and delete.
+- **Account:** profile, password, Plan and codes (with Redeem), usage; **Listening** (All episodes: every ready episode
+  newest first with play and pause in place, tap to open its briefing; Downloads with offline playback and storage;
+  Podcast feeds; and in development builds the Developer player); notifications, Email preferences, language,
+  appearance, app lock, server, about, export, and delete.
 - **Today:** the date and a greeting by time of day with the notifications bell, then keep-or-delete prompts for recurring topics that found nothing new for a week (Keep, or Delete with a
   confirmation; the server deletes the topic 14 days after the prompt unless it is kept), the card that offers
-  notifications for new briefings, the latest ready edition briefing as a hero card, the edition card with Compose
-  now and status polling, recent topic run briefings, system briefing issues, At a glance (the overview tiles for the
+  notifications for new briefings, Now playing (play and pause in place, tap for the full player) while a track is
+  loaded, the latest ready edition briefing as a hero card with Read now and Listen (or Make audio), the edition card
+  with Compose now and status polling, the six most recent briefings of every kind with play controls and a
+  Downloaded mark (titles that repeat show the composed time, so two editions for the same date read differently),
+  Recent episodes (the three newest ready episodes not already listed, See all opens Account > Listening), system
+  briefing issues with play controls, At a glance (the overview tiles for the
   last 30 days, hidden on a server without the overview), and shortcut tiles to one-time requests (list, new, detail
   with questions, confirm, cancel, make recurring), briefings, findings, predictions, and suggestions.
 - **Briefing reader:** Markdown parsed by `src/lib/markdown.js` into native Text and View elements (no WebView and no
@@ -255,7 +264,7 @@ mobile/
 `-- src/
     |-- app/                  expo-router routes: (auth) sign-in, server, sign-up, forgot-password, verify,
     |                         reset-password;
-    |                         (app) tabs today, listen, topics, insights, account; +native-intent.js
+    |                         (app) tabs today, topics, insights, account; +native-intent.js
     |-- api/                  ApiClient, errors, routes, endpoint modules
     |-- auth/                 AuthController (tokens, one refresh at a time), secure token storage, lock policy
     |-- charts/               hand-rolled react-native-svg bar chart and its layout math

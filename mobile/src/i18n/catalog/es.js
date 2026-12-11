@@ -176,6 +176,8 @@ export const es = {
   "empty": "Aún no se han publicado boletines del sistema.",
   "noIssues": "Aún no hay ediciones disponibles.",
   "restricted": "No incluido en tu plan",
+  "subscribed": "Suscrito",
+  "browse": "Explorar boletines del sistema",
   "included": "Incluido en tu plan",
   "issues": "Tus ediciones del sistema"
 },
@@ -209,6 +211,8 @@ export const es = {
     selectItem: 'Selecciona un elemento para verlo aquí',
     previousPage: 'Anterior',
     nextPage: 'Siguiente',
+    pageOf: 'Página {page} de {total}',
+    seeAll: 'Ver todo',
     close: 'Cerrar',
   },
   connection: {
@@ -526,9 +530,10 @@ export const es = {
   },
   today: {
     greeting: 'Buenos días, {name}.',
+    greetingAfternoon: 'Buenas tardes, {name}.',
+    greetingEvening: 'Buenas noches, {name}.',
     latest: 'Último resumen',
     recentRuns: "Informes recientes",
-    ask: 'Pedir una vez',
     more: 'Explorar',
     openBriefing: 'Abrir el resumen {title}',
     emptyTitle: 'Aún no hay resúmenes',
@@ -537,6 +542,9 @@ export const es = {
     emptyAction: 'Ir a temas',
     overview: 'De un vistazo',
     seeInsights: 'Ver análisis',
+    read: 'Leer ahora',
+    edition: 'Tu edición',
+    shortcuts: 'Accesos directos',
   },
   compose: {
     now: 'Redactar ahora',
@@ -850,6 +858,7 @@ export const es = {
     openBriefing: 'Abrir el resumen de {title}',
     feeds: 'Feeds de pódcast',
     feedsDetail: 'Escucha en tu propia app de pódcasts',
+    library: 'Biblioteca',
   },
   player: {
     title: 'Reproduciendo',
@@ -907,6 +916,9 @@ export const es = {
   topics: {
     new: 'Nuevo tema',
     select: 'Selecciona un tema para abrir su espacio de trabajo',
+    yours: 'Tus temas',
+    editionsDetail: 'Combina temas en un solo informe programado',
+    catalogDetail: 'Informes compartidos investigados una vez para todos',
     emptyTitle: 'Cuéntanos qué te interesa',
     emptyBody: 'Un tema es algo de lo que quieres estar al día. El asistente te hace unas preguntas y lo convierte en un plan de investigación.',
     workspace: 'Espacio de trabajo del tema',
@@ -1675,6 +1687,7 @@ export const es = {
     bell: 'Notificaciones',
     bellUnread: 'Notificaciones, {count} sin leer',
     unread: 'Sin leer',
+    unreadCount: '{count, plural, one {# sin leer} other {# sin leer}}',
     markAllRead: 'Marcar todo como leído',
     remove: 'Quitar {title}',
     emptyTitle: 'Aún no hay notificaciones',

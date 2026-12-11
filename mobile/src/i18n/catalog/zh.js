@@ -176,6 +176,8 @@ export const zh = {
   "empty": "尚未发布系统简报。",
   "noIssues": "暂无可用期次。",
   "restricted": "您的套餐不包含",
+  "subscribed": "已订阅",
+  "browse": "浏览系统简报",
   "included": "您的套餐包含",
   "issues": "您的系统简报内容"
 },
@@ -209,6 +211,8 @@ export const zh = {
     selectItem: '选择一项以在此查看',
     previousPage: '上一页',
     nextPage: '下一页',
+    pageOf: '第 {page} 页，共 {total} 页',
+    seeAll: '查看全部',
     close: '关闭',
   },
   connection: {
@@ -526,9 +530,10 @@ export const zh = {
   },
   today: {
     greeting: '早上好，{name}。',
+    greetingAfternoon: '下午好，{name}。',
+    greetingEvening: '晚上好，{name}。',
     latest: '最新简报',
     recentRuns: "最近的简报",
-    ask: '单次提问',
     more: '探索',
     openBriefing: '打开简报 {title}',
     emptyTitle: '暂无简报',
@@ -537,6 +542,9 @@ export const zh = {
     emptyAction: '前往主题',
     overview: '概览',
     seeInsights: '查看洞察',
+    read: '立即阅读',
+    edition: '您的期刊',
+    shortcuts: '快捷方式',
   },
   compose: {
     now: '立即撰写',
@@ -850,6 +858,7 @@ export const zh = {
     openBriefing: '打开 {title} 的简报',
     feeds: '播客订阅源',
     feedsDetail: '在您自己的播客应用中收听',
+    library: '资料库',
   },
   player: {
     title: '正在播放',
@@ -907,6 +916,9 @@ export const zh = {
   topics: {
     new: '新建主题',
     select: '选择一个主题以打开其工作区',
+    yours: '您的主题',
+    editionsDetail: '将多个主题合并为一份定时简报',
+    catalogDetail: '为所有人统一研究的共享简报',
     emptyTitle: '告诉我们您关心什么',
     emptyBody: '主题是您想持续关注的内容。向导会问几个问题，并将其转化为研究概要。',
     workspace: '主题工作区',
@@ -1675,6 +1687,7 @@ export const zh = {
     bell: '通知',
     bellUnread: '通知，{count} 条未读',
     unread: '未读',
+    unreadCount: '{count, plural, other {# 条未读}}',
     markAllRead: '全部标为已读',
     remove: '移除 {title}',
     emptyTitle: '还没有通知',

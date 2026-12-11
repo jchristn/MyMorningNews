@@ -97,8 +97,25 @@ Secondary screens preserve the tab or detail that opened them: header Back, the 
 Back unwind that history. Direct detail links have a root-tab back destination. Tablets and windows 768 points and
 wider show split views (the briefing, finding, prediction, request, topic, and edition lists beside their detail, and
 the Account menu beside the chosen section). The mini player stays above the tab bar on root pages and at the
-bottom on secondary pages. After sign-in, the logo holds for 1.5 seconds and fades for 600 ms; reduced motion
-skips the fade. The Briefings list opens with Editions selected.
+bottom on secondary pages. The Briefings list opens with Editions selected.
+
+Launch: the native splash shows the glyph at 160 points, centered, on white (light) or `#0f172a` (dark), chosen by
+the system appearance. Both appearances use the same glyph, toned to slate so it reads on either background: the iOS
+launch screen draws the light variant of an asset catalog image even in dark mode, so a separate dark glyph would
+change at the handoff. `LoginLogo` (`src/components/LoginLogo.jsx`) draws the same glyph at the same size and
+position over the whole window, so the handoff from the native splash to JavaScript cannot be seen. When signed in,
+the logo holds for 1.5 seconds and fades for 600 ms; a signed-out launch fades straight to sign-in in 250 ms.
+Reduced motion skips the fade. The overlay uses `StyleSheet.absoluteFill`: React Native 0.88 removed
+`absoluteFillObject`, and the overlay built with it lost its full-screen position and showed the old wordmark at
+the bottom of the screen.
+
+Design system (`src/theme/palette.js`, `src/components/ui.jsx`): spacing on a 2, 4, 8, 12, 16, 24, 32, 48 point
+scale; radii 6 to 22 points; a type scale from large title (32) to caption (12) with an overline style; color roles
+for light and dark (surfaces, hero, soft tones, separators); soft shadows in light mode and hairline borders in dark
+mode. Root tabs open with a large page title. Cards holding only list rows render as an inset grouped list with icon
+tiles. Buttons come in primary, tonal, secondary, danger, and ghost, 48 points tall (54 for large). Lists that page
+use the shared `Pager` (Previous, the position, and Next centered on one row). Tablets and windows 768 points and
+wider lay Today, Listen, and Insights out in two columns (`Columns`).
 
 - **Listen:** ready episodes (tap to play, or open the briefing), the full player, downloads that play offline, and a
   link to the podcast feeds.
@@ -107,12 +124,12 @@ skips the fade. The Briefings list opens with Editions selected.
   with edit and retract), Learned preferences, and Your usage.
 - **Account:** profile, password, Plan and codes (with Redeem), usage, notifications, Email preferences, Podcast feeds,
   language, appearance, app lock, server, about, export, and delete.
-- **Today:** keep-or-delete prompts for recurring topics that found nothing new for a week (Keep, or Delete with a
+- **Today:** the date and a greeting by time of day with the notifications bell, then keep-or-delete prompts for recurring topics that found nothing new for a week (Keep, or Delete with a
   confirmation; the server deletes the topic 14 days after the prompt unless it is kept), the card that offers
-  notifications for new briefings, the latest ready edition briefing, Compose now with status polling, recent topic run briefings, At a glance
-  (the overview tiles for the last 30 days, hidden on a server without the overview), one-time
-  requests (list, new, detail with questions, confirm, cancel, make recurring), and links to briefings, findings,
-  predictions, and suggestions.
+  notifications for new briefings, the latest ready edition briefing as a hero card, the edition card with Compose
+  now and status polling, recent topic run briefings, system briefing issues, At a glance (the overview tiles for the
+  last 30 days, hidden on a server without the overview), and shortcut tiles to one-time requests (list, new, detail
+  with questions, confirm, cancel, make recurring), briefings, findings, predictions, and suggestions.
 - **Briefing reader:** Markdown parsed by `src/lib/markdown.js` into native Text and View elements (no WebView and no
   HTML, so briefing content cannot run anything; links open only for http, https, and mailto), section navigation,
   citation numbers that jump to the Sources section, the findings and predictions it cites, pin, and share or save the
@@ -230,7 +247,7 @@ mobile/
 |-- app.config.js, eas.json, metro.config.js, babel.config.js, jest.config.js, jest.resolver.js, jest.setup.js
 |-- eslint.config.js, eslint.shared.js, eslint.dashboard-shared.config.js, sharing.config.js
 |-- parity.json, audit-allowlist.json, OWNER_ACTIONS.md
-|-- assets/images/            icons, adaptive icon layers, notification icon, splash (npm run assets)
+|-- assets/images/            icons, adaptive icon layers, notification icon, splash (npm run assets; npm run assets -- splash-icon.png regenerates one file)
 |-- assets/audio/             developer test tone (dev builds only)
 |-- updates/                  public code signing certificate location (README.md)
 |-- scripts/                  generate-assets, generate-test-tone, parity, check-audit, lint-shared,

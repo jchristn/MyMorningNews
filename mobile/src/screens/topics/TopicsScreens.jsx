@@ -10,7 +10,7 @@ import { openLink } from '@/components/LegalFooter';
 import { Markdown } from '@/components/Markdown';
 import { ScheduleEditor, ScheduleSummary } from '@/components/ScheduleEditor';
 import { ActionError, EmptyState, ResourceView } from '@/components/states';
-import { Badge, Banner, Button, Card, ListRow, Screen, SectionHeader, SwitchRow, T } from '@/components/ui';
+import { Badge, Banner, Button, Card, ListRow, PageTitle, Screen, SectionHeader, SwitchRow, T } from '@/components/ui';
 import { costLabel, costState } from '@/lib/costs';
 import { ACTIVE_RUN_STATUSES, DIMENSION_WEIGHT_TONES, RUN_STATUS_TONES, TOPIC_STATUS_TONES } from '@/lib/enums';
 import { formatDate, formatDateTime } from '@/lib/format';
@@ -54,13 +54,15 @@ export function TopicsScreen() {
       feature={t('mobile.features.topics')}
       header={
         <>
+          <PageTitle title={t('mobile.tabs.topics')} />
           <TopicSlotsBanner />
-          <ButtonRow>
-            <Button title={t('mobile.catalog.title')} icon="library-outline" kind="secondary" onPress={() => router.push('/today/catalog')} />
-            <Button title={t('mobile.topics.new')} disabled={!customAllowed} icon="add" onPress={() => router.push('/topics/new')} style={{ flexGrow: 1 }} testID="new-topic" />
-            <Button title={t('mobile.editions.title')} icon="calendar-outline" kind="secondary" onPress={() => router.push('/topics/editions')} style={{ flexGrow: 1 }} testID="open-editions" />
-          </ButtonRow>
           <TopicReviewBanner heading showOpen refreshKey={version} onChanged={changed} />
+          <Button title={t('mobile.topics.new')} disabled={!customAllowed} icon="add" onPress={() => router.push('/topics/new')} testID="new-topic" />
+          <Card>
+            <ListRow icon="calendar-outline" title={t('mobile.editions.title')} detail={t('mobile.topics.editionsDetail')} onPress={() => router.push('/topics/editions')} testID="open-editions" />
+            <ListRow icon="library-outline" iconTone="gold" title={t('mobile.catalog.title')} detail={t('mobile.topics.catalogDetail')} onPress={() => router.push('/today/catalog')} testID="open-catalog" />
+          </Card>
+          <SectionHeader title={t('mobile.topics.yours')} />
         </>
       }
       empty={{ icon: 'list-outline', title: t('mobile.topics.emptyTitle'), body: t('mobile.topics.emptyBody'), actionLabel: t('mobile.topics.new'), onAction: () => router.push('/topics/new') }}

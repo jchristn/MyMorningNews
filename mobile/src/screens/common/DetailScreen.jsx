@@ -1,5 +1,6 @@
 import React from 'react';
-import { RefreshControl, View } from 'react-native';
+import { I18nManager, RefreshControl, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ResourceView } from '@/components/states';
 import { Badge, Card, Screen, T } from '@/components/ui';
 import { useResource } from '@/state/useResource';
@@ -23,14 +24,14 @@ export function DetailScreen({ load, deps, feature, children, testID, scrollRef 
   );
 }
 
-/** A detail header: title, optional subtitle, and badges. */
+/** A detail header: badges above the title (status first), the title large, and an optional subtitle. */
 export function DetailHeader({ title, subtitle, badges }) {
   return (
-    <View style={{ gap: spacing.xs }}>
-      <T variant="heading" selectable>
+    <View style={{ gap: spacing.sm, paddingBottom: spacing.xs }}>
+      <T variant="title1" selectable>
         {title}
       </T>
-      {subtitle ? <T variant="muted">{subtitle}</T> : null}
+      {subtitle ? <T variant="subhead">{subtitle}</T> : null}
       {badges && badges.filter(Boolean).length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
           {badges.filter(Boolean).map((b) => (
@@ -42,14 +43,17 @@ export function DetailHeader({ title, subtitle, badges }) {
   );
 }
 
-/** A list item card: title, badges, and one or two lines of detail. */
+/** A list item card: title, badges, and one or two lines of detail, with a chevron when it opens something. */
 export function ItemCard({ title, badges, lines, onPress, selected, accessibilityLabel, testID, children }) {
   const p = useTheme();
   return (
-    <Card onPress={onPress} accessibilityLabel={accessibilityLabel || title} testID={testID} style={selected ? { borderColor: p.primary, backgroundColor: p.primarySoft } : null}>
-      <T style={{ fontWeight: '600' }} numberOfLines={3}>
-        {title}
-      </T>
+    <Card onPress={onPress} accessibilityLabel={accessibilityLabel || title} testID={testID} style={selected ? { borderColor: p.primary, borderWidth: 1.5, backgroundColor: p.primarySoft } : null}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
+        <T variant="headline" numberOfLines={3} style={{ flex: 1, minWidth: 0 }}>
+          {title}
+        </T>
+        {onPress ? <Ionicons name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={p.borderStrong} style={{ marginTop: 2 }} /> : null}
+      </View>
       {badges && badges.filter(Boolean).length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
           {badges.filter(Boolean).map((b) => (

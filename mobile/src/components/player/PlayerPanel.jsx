@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { RATES, SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, SLEEP_PRESETS, chapterIndexAt, isActive, normalizeChapters } from '@/player/machine';
 import { usePlayer } from '@/player/PlayerContext';
 import { formatClock } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeContext';
-import { MIN_TOUCH, radius, spacing } from '@/theme/palette';
+import { MIN_TOUCH, elevation, radius, spacing } from '@/theme/palette';
 import { Banner, Card, IconButton, ListRow, SectionHeader, T } from '../ui';
 import { Scrubber } from './Scrubber';
 
@@ -56,13 +56,15 @@ export function PlayerPanel() {
 
   return (
     <View style={{ gap: spacing.lg }} testID="player-panel">
-      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-        <Image source={require('../../../assets/images/glyph.png')} style={{ width: 72, height: 72, borderRadius: radius.md, backgroundColor: p.surfaceAlt }} accessible={false} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <T variant="title" numberOfLines={2}>
+      <View style={{ alignItems: 'center', gap: spacing.md, paddingTop: spacing.sm }}>
+        <View style={[{ width: 200, height: 200, borderRadius: radius.xxl, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center', borderWidth: p.dark ? StyleSheet.hairlineWidth : 0, borderColor: p.border }, elevation(p, 3)]}>
+          <Image source={require('../../../assets/images/glyph.png')} style={{ width: 132, height: 132 }} accessible={false} />
+        </View>
+        <View style={{ alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md }}>
+          <T variant="title2" numberOfLines={3} style={{ textAlign: 'center' }}>
             {state.track.title}
           </T>
-          <T variant="small" numberOfLines={1}>
+          <T variant="subhead" numberOfLines={1} style={{ textAlign: 'center' }}>
             {current >= 0 ? chapters[current].title : state.track.artist}
           </T>
         </View>
@@ -77,7 +79,7 @@ export function PlayerPanel() {
             <ActivityIndicator color={p.primary} accessibilityLabel={t('mobile.player.loading')} />
           </View>
         ) : (
-          <IconButton icon={playing ? 'pause-circle' : 'play-circle'} testID="player-toggle" accessibilityLabel={playing ? t('mobile.player.pause') : t('mobile.player.play')} onPress={() => service.toggle()} size={64} color={p.primary} />
+          <IconButton icon={playing ? 'pause-circle' : 'play-circle'} testID="player-toggle" accessibilityLabel={playing ? t('mobile.player.pause') : t('mobile.player.play')} onPress={() => service.toggle()} size={76} color={p.primary} />
         )}
         <IconButton icon="play-forward" testID="player-skip-forward" accessibilityLabel={t('mobile.player.skipForward', { seconds: SKIP_FORWARD_SECONDS })} onPress={() => service.skipForward()} size={30} />
         {chapters.length > 0 ? <IconButton icon="play-skip-forward" accessibilityLabel={t('mobile.player.nextChapter')} onPress={() => service.nextChapter()} /> : null}
@@ -87,15 +89,17 @@ export function PlayerPanel() {
       </T>
 
       <SectionHeader title={t('mobile.player.speed')} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }} accessibilityRole="radiogroup" accessibilityLabel={t('mobile.player.speed')}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: -spacing.sm }} accessibilityRole="radiogroup" accessibilityLabel={t('mobile.player.speed')}>
         {RATES.map((rate) => (
           <Pill key={rate} label={rate + 'x'} accessibilityLabel={t('mobile.player.speedValue', { rate })} selected={Math.abs(state.rate - rate) < 0.001} onPress={() => service.setRate(rate)} />
         ))}
       </View>
 
       <SectionHeader title={t('mobile.player.sleepTimer')} />
-      <SleepStatus sleep={state.sleep} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+      <View style={{ marginTop: -spacing.md }}>
+        <SleepStatus sleep={state.sleep} />
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: -spacing.sm }}>
         <Pill label={t('mobile.player.off')} selected={state.sleep.mode === 'off'} onPress={() => service.setSleep('off')} />
         {SLEEP_PRESETS.map((minutes) => (
           <Pill key={minutes} label={t('mobile.player.minutesShort', { minutes })} accessibilityLabel={t('mobile.player.sleepInMinutes', { minutes })} selected={state.sleep.mode === 'timer' && state.sleep.minutes === minutes} onPress={() => service.setSleep('timer', minutes)} />

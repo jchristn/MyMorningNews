@@ -176,6 +176,8 @@ export const hi = {
   "empty": "अभी तक कोई सिस्टम ब्रीफ़िंग प्रकाशित नहीं हुई है।",
   "noIssues": "अभी कोई अंक उपलब्ध नहीं है।",
   "restricted": "आपकी योजना में शामिल नहीं",
+  "subscribed": "सदस्यता ली गई",
+  "browse": "सिस्टम ब्रीफ़िंग ब्राउज़ करें",
   "included": "आपकी योजना में शामिल",
   "issues": "आपके सिस्टम ब्रीफ़िंग अंक"
 },
@@ -209,6 +211,8 @@ export const hi = {
     selectItem: 'यहां देखने के लिए कोई आइटम चुनें',
     previousPage: 'पिछला',
     nextPage: 'अगला',
+    pageOf: 'पृष्ठ {page}, कुल {total}',
+    seeAll: 'सभी देखें',
     close: 'बंद करें',
   },
   connection: {
@@ -526,9 +530,10 @@ export const hi = {
   },
   today: {
     greeting: 'सुप्रभात, {name}।',
+    greetingAfternoon: 'शुभ दोपहर, {name}।',
+    greetingEvening: 'शुभ संध्या, {name}।',
     latest: 'नवीनतम ब्रीफ़िंग',
     recentRuns: "हाल की ब्रीफिंग",
-    ask: 'एक बार पूछें',
     more: 'एक्सप्लोर करें',
     openBriefing: 'ब्रीफ़िंग {title} खोलें',
     emptyTitle: 'अभी कोई ब्रीफ़िंग नहीं',
@@ -537,6 +542,9 @@ export const hi = {
     emptyAction: 'विषयों पर जाएं',
     overview: 'एक नज़र में',
     seeInsights: 'इनसाइट्स देखें',
+    read: 'अभी पढ़ें',
+    edition: 'आपका संस्करण',
+    shortcuts: 'शॉर्टकट',
   },
   compose: {
     now: 'अभी तैयार करें',
@@ -850,6 +858,7 @@ export const hi = {
     openBriefing: '{title} की ब्रीफ़िंग खोलें',
     feeds: 'पॉडकास्ट फ़ीड',
     feedsDetail: 'अपने पॉडकास्ट ऐप में सुनें',
+    library: 'लाइब्रेरी',
   },
   player: {
     title: 'अभी चल रहा है',
@@ -907,6 +916,9 @@ export const hi = {
   topics: {
     new: 'नया विषय',
     select: 'विषय का वर्कस्पेस खोलने के लिए उसे चुनें',
+    yours: 'आपके विषय',
+    editionsDetail: 'विषयों को एक निर्धारित ब्रीफ़िंग में जोड़ें',
+    catalogDetail: 'सबके लिए एक बार शोध की गई साझा ब्रीफ़िंग',
     emptyTitle: 'हमें बताएं कि आपके लिए क्या मायने रखता है',
     emptyBody: 'विषय वह चीज़ है जिसकी आप लगातार जानकारी रखना चाहते हैं। विज़ार्ड कुछ प्रश्न पूछता है और उसे एक शोध ब्रीफ़ में बदल देता है।',
     workspace: 'विषय वर्कस्पेस',
@@ -1675,6 +1687,7 @@ export const hi = {
     bell: 'सूचनाएं',
     bellUnread: 'सूचनाएं, {count} अपठित',
     unread: 'अपठित',
+    unreadCount: '{count, plural, one {# अपठित} other {# अपठित}}',
     markAllRead: 'सभी को पढ़ा हुआ चिह्नित करें',
     remove: '{title} हटाएँ',
     emptyTitle: 'अभी कोई सूचना नहीं',

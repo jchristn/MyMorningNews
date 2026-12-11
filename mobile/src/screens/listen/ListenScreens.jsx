@@ -1,6 +1,6 @@
-import { CatalogIssues } from '../catalog/CatalogScreens';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshControl, View } from 'react-native';
+import { Image, RefreshControl, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Asset } from 'expo-asset';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -9,15 +9,17 @@ import { mediaApi } from '@/api/research';
 import { artworkUri } from '@/components/player/BriefingAudio';
 import { PlayerPanel } from '@/components/player/PlayerPanel';
 import { EmptyState, LoadingState, ResourceView } from '@/components/states';
-import { Banner, Button, Card, IconButton, KeyValue, ListRow, Screen, SectionHeader, T } from '@/components/ui';
+import { Banner, Button, Card, Columns, IconButton, KeyValue, ListRow, PageTitle, Screen, SectionHeader, T } from '@/components/ui';
 import { formatBytes, formatClock, formatDate } from '@/lib/format';
+import { isActive } from '@/player/machine';
 import { usePlayer } from '@/player/PlayerContext';
 import { testToneTrack } from '@/player/testTone';
 import { downloadedTrack, mediaTrack } from '@/player/tracks';
 import { useAuth } from '@/state/AuthContext';
 import { useResource } from '@/state/useResource';
 import { useTheme } from '@/theme/ThemeContext';
-import { spacing } from '@/theme/palette';
+import { radius, spacing } from '@/theme/palette';
+import { CatalogIssues } from '../catalog/CatalogScreens';
 import { itemTitle } from '../common/items';
 
 /** Plays an episode from the Listen list: the downloaded file when there is one, otherwise streamed with chapters. */
@@ -65,14 +67,23 @@ export function ListenScreen() {
     }
   };
   return (
-    <Screen testID="listen-screen" refreshControl={<RefreshControl refreshing={episodes.refreshing} onRefresh={episodes.reload} tintColor={p.primary} />}>
+    <Screen testID="listen-screen" wide refreshControl={<RefreshControl refreshing={episodes.refreshing} onRefresh={episodes.reload} tintColor={p.primary} />}>
+      <PageTitle title={t('mobile.tabs.listen')} />
       {state.track ? (
-        <Card onPress={() => router.push('/listen/player')} accessibilityLabel={t('mobile.player.openPlayer', { title: state.track.title })}>
-          <T variant="label">{t('mobile.player.nowPlaying')}</T>
-          <T variant="title">{state.track.title}</T>
+        <Card onPress={() => router.push('/listen/player')} accessibilityLabel={t('mobile.player.openPlayer', { title: state.track.title })} testID="listen-now-playing" style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <Image source={require('../../../assets/images/glyph.png')} style={{ width: 56, height: 56, borderRadius: radius.lg, backgroundColor: p.surfaceAlt }} accessible={false} />
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <T variant="overline">{t('mobile.player.nowPlaying')}</T>
+            <T variant="headline" numberOfLines={2}>
+              {state.track.title}
+            </T>
+          </View>
+          <Ionicons name={isActive(state) ? 'pause-circle' : 'play-circle'} size={44} color={p.primary} />
         </Card>
       ) : null}
-      <CatalogIssues compact audioOnly />
+      <Columns
+        start={
+          <>
       <SectionHeader title={t('mobile.listen.episodes')} />
       {error ? <Banner kind="danger">{error}</Banner> : null}
       <ResourceView resource={episodes} feature={t('mobile.features.audio')} isEmpty={() => items.length === 0} empty={<EmptyState icon="headset-outline" title={t('mobile.listen.emptyTitle')} body={t('mobile.listen.emptyBody')} />}>
@@ -84,7 +95,7 @@ export function ListenScreen() {
               <ListRow
                 key={m.id}
                 testID={'episode-' + m.id}
-                icon={busy === m.id ? 'hourglass-outline' : state.track && state.track.mediaId === m.id ? 'volume-high-outline' : 'play-circle-outline'}
+                icon={busy === m.id ? 'hourglass-outline' : state.track && state.track.mediaId === m.id ? 'volume-high' : 'play'}
                 title={itemTitle(m)}
                 detail={detail}
                 accessibilityHint={t('mobile.listen.playHint')}
@@ -99,11 +110,20 @@ export function ListenScreen() {
           })}
         </Card>
       </ResourceView>
-      <Card>
-        <ListRow icon="download-outline" title={t('mobile.downloads.title')} detail={t('mobile.downloads.subtitle')} onPress={() => router.push('/listen/downloads')} />
-        <ListRow icon="radio-outline" title={t('mobile.listen.feeds')} detail={t('mobile.listen.feedsDetail')} onPress={() => router.push('/account/podcast')} testID="open-feeds" />
-        {__DEV__ ? <ListRow icon="construct-outline" title={t('mobile.devPlayer.title')} detail={t('mobile.devPlayer.subtitle')} onPress={() => router.push('/listen/dev-player')} testID="open-dev-player" /> : null}
-      </Card>
+          </>
+        }
+        end={
+          <>
+            <CatalogIssues compact audioOnly />
+            <SectionHeader title={t('mobile.listen.library')} />
+            <Card>
+              <ListRow icon="download-outline" iconTone="success" title={t('mobile.downloads.title')} detail={t('mobile.downloads.subtitle')} onPress={() => router.push('/listen/downloads')} />
+              <ListRow icon="radio-outline" iconTone="accent" title={t('mobile.listen.feeds')} detail={t('mobile.listen.feedsDetail')} onPress={() => router.push('/account/podcast')} testID="open-feeds" />
+              {__DEV__ ? <ListRow icon="construct-outline" iconTone="neutral" title={t('mobile.devPlayer.title')} detail={t('mobile.devPlayer.subtitle')} onPress={() => router.push('/listen/dev-player')} testID="open-dev-player" /> : null}
+            </Card>
+          </>
+        }
+      />
     </Screen>
   );
 }
@@ -200,7 +220,7 @@ export function DownloadsScreen() {
               />
             ))}
           </Card>
-          <Button title={t('mobile.downloads.removeAll')} kind="danger" onPress={() => void downloads.removeAll().then(refresh)} />
+          <Button title={t('mobile.downloads.removeAll')} kind="secondary" icon="trash-outline" onPress={() => void downloads.removeAll().then(refresh)} />
         </>
       ) : null}
     </Screen>

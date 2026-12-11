@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Image, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ApiError, TenantSelectionRequiredError, isEmailNotVerified, isNetworkError } from '@/api/errors';
-import { Banner, Button, Choice, Field, IconButton, Screen, T } from '@/components/ui';
+import { Banner, Button, Card, Choice, Field, IconButton, Screen, T } from '@/components/ui';
 import { LegalFooter } from '@/components/LegalFooter';
 import { useAuth } from '@/state/AuthContext';
 import { usePrefs } from '@/state/PrefsContext';
 import { useServer } from '@/state/ServerContext';
 import { isInsecureServer } from '@/storage/prefs';
+import { useTheme } from '@/theme/ThemeContext';
 import { spacing } from '@/theme/palette';
 import { ResendLink } from './ResendLink';
 
@@ -51,6 +54,8 @@ export function tenantOptions(tenants) {
  * sign-up) is offered a new verification link. "Create account" appears only when client config has sign-up open.
  */
 export function SignInScreen() {
+  const p = useTheme();
+  const insets = useContext(SafeAreaInsetsContext);
   const { t } = useTranslation();
   const { auth, state } = useAuth();
   const { prefs, update } = usePrefs();
@@ -100,22 +105,19 @@ export function SignInScreen() {
 
   const insecure = isInsecureServer(prefs.serverUrl);
   return (
-    <Screen testID="sign-in-screen">
-      <View style={{ alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xxl }}>
-        <Image source={require('../../../assets/images/logo.png')} style={{ width: 260, height: 87 }} resizeMode="contain" accessibilityRole="image" accessibilityLabel={t('mobile.app.name')} />
-        <T variant="muted" style={{ textAlign: 'center' }}>
+    <Screen testID="sign-in-screen" contentStyle={{ maxWidth: 480, paddingTop: spacing.xxl + (insets ? insets.top : 0), gap: spacing.lg }}>
+      <View style={{ alignItems: 'center', gap: spacing.md, paddingBottom: spacing.md }}>
+        <Image source={require('../../../assets/images/glyph.png')} style={{ width: 72, height: 72 }} resizeMode="contain" accessible={false} />
+        <T variant="title1" style={{ textAlign: 'center' }} accessibilityRole="header">
+          {t('mobile.app.name')}
+        </T>
+        <T variant="callout" style={{ textAlign: 'center', color: p.textSecondary }}>
           {t('mobile.signIn.tagline')}
         </T>
       </View>
 
       {state.reason === 'expired' ? <Banner kind="warning" title={t('mobile.signIn.expiredTitle')}>{t('mobile.signIn.expiredBody')}</Banner> : null}
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <T variant="small" style={{ flex: 1 }} numberOfLines={2} testID="sign-in-server">
-          {t('mobile.signIn.server', { url: prefs.serverUrl })}
-        </T>
-        <Button title={t('mobile.signIn.changeServer')} kind="ghost" onPress={() => router.push('/server')} testID="change-server" />
-      </View>
       {insecure ? <Banner kind="warning" title={t('mobile.server.insecureTitle')}>{t('mobile.server.insecureBody')}</Banner> : null}
 
       {tenants ? (
@@ -127,7 +129,7 @@ export function SignInScreen() {
           <Button title={t('mobile.common.cancel')} kind="ghost" onPress={() => setTenants(null)} />
         </View>
       ) : (
-        <View style={{ gap: spacing.md }}>
+        <Card style={{ gap: spacing.md }}>
           <Field label={t('mobile.signIn.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="username" autoCorrect={false} testID="sign-in-email" />
           <View>
             <Field label={t('mobile.signIn.password')} value={password} onChangeText={setPassword} secureTextEntry={!reveal} autoComplete="current-password" textContentType="password" testID="sign-in-password" onSubmitEditing={() => void submit()} />
@@ -145,13 +147,20 @@ export function SignInScreen() {
               {errorText || t(errorKey)}
             </Banner>
           ) : null}
-          <Button title={t('mobile.signIn.submit')} busy={busy} onPress={() => void submit()} testID="sign-in-submit" />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-            {config && config.signupEnabled ? <Button title={t('mobile.signIn.createAccount')} kind="ghost" onPress={() => router.push('/sign-up')} testID="sign-in-create" /> : null}
+          <Button title={t('mobile.signIn.submit')} size="large" busy={busy} onPress={() => void submit()} testID="sign-in-submit" />
+          <View style={{ alignItems: 'center' }}>
             <Button title={t('mobile.signIn.forgot')} kind="ghost" onPress={() => router.push('/forgot-password')} testID="sign-in-forgot" />
           </View>
-        </View>
+        </Card>
       )}
+      {!tenants && config && config.signupEnabled ? <Button title={t('mobile.signIn.createAccount')} kind="secondary" onPress={() => router.push('/sign-up')} testID="sign-in-create" /> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, flexWrap: 'wrap' }}>
+        <Ionicons name={insecure ? 'lock-open-outline' : 'lock-closed-outline'} size={14} color={p.muted} />
+        <T variant="small" style={{ flexShrink: 1, textAlign: 'center' }} numberOfLines={2} testID="sign-in-server">
+          {t('mobile.signIn.server', { url: prefs.serverUrl })}
+        </T>
+        <Button title={t('mobile.signIn.changeServer')} kind="ghost" onPress={() => router.push('/server')} testID="change-server" />
+      </View>
       <LegalFooter />
     </Screen>
   );

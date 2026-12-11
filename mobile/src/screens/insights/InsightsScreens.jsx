@@ -9,7 +9,7 @@ import { TrendChart } from '@/charts/TrendChart';
 import { ChipGroup } from '@/components/Chips';
 import { StatTiles } from '@/components/StatTiles';
 import { EmptyState, ResourceView } from '@/components/states';
-import { Button, Card, ListRow, Screen, SectionHeader, T } from '@/components/ui';
+import { Button, Card, Columns, ListRow, PageTitle, Screen, SectionHeader, T } from '@/components/ui';
 import { formatDate, formatNumber } from '@/lib/format';
 import { INSIGHT_RANGES, SUGGESTION_OUTCOMES, breakdownChartRows, insightWindow, isEmptyReport, reasonTotals, trendRows } from '@/lib/insights';
 import { useAuth } from '@/state/AuthContext';
@@ -21,11 +21,11 @@ import { FeedbackHistory } from './FeedbackHistory';
 export { PreferencesScreen } from './PreferencesScreen';
 
 export const INSIGHT_PAGES = [
-  { name: 'relevance', icon: 'checkmark-done-outline' },
-  { name: 'accuracy', icon: 'trending-up-outline' },
-  { name: 'feedback', icon: 'chatbubbles-outline' },
-  { name: 'preferences', icon: 'options-outline' },
-  { name: 'usage', icon: 'stats-chart-outline' },
+  { name: 'relevance', icon: 'checkmark-done-outline', tone: 'primary' },
+  { name: 'accuracy', icon: 'trending-up-outline', tone: 'success' },
+  { name: 'feedback', icon: 'chatbubbles-outline', tone: 'accent' },
+  { name: 'preferences', icon: 'options-outline', tone: 'info' },
+  { name: 'usage', icon: 'stats-chart-outline', tone: 'gold' },
 ];
 
 /**
@@ -60,10 +60,11 @@ export function TodayOverview() {
   if (overview.status !== 'ready' || isEmptyReport('overview', overview.data)) return null;
   return (
     <View style={{ gap: spacing.sm }} testID="today-overview">
-      <SectionHeader title={t('mobile.today.overview')} />
-      <T variant="small">{t('mobile.usage.lastDays', { count: TODAY_OVERVIEW_DAYS })}</T>
+      <SectionHeader title={t('mobile.today.overview')} actionLabel={t('mobile.today.seeInsights')} onAction={() => router.push('/insights')} actionTestID="today-insights" />
+      <T variant="small" style={{ marginTop: -spacing.sm }}>
+        {t('mobile.usage.lastDays', { count: TODAY_OVERVIEW_DAYS })}
+      </T>
       <StatTiles testID="overview-tiles" tiles={overviewTiles(overview.data, t, f)} />
-      <Button title={t('mobile.today.seeInsights')} kind="ghost" icon="analytics-outline" onPress={() => router.push('/insights')} testID="today-insights" />
     </View>
   );
 }
@@ -79,18 +80,29 @@ export function InsightsScreen() {
   const [days, setDays] = useState(90);
   const overview = useOverview(days);
   return (
-    <Screen testID="insights-screen" refreshControl={refresh(overview, p)}>
-      <T variant="muted">{t('mobile.insights.intro')}</T>
-      <SectionHeader title={t('mobile.insights.overview.title')} />
-      <RangePicker days={days} onChange={setDays} />
-      <ResourceView resource={overview} feature={t('mobile.insights.overview.title')} isEmpty={(d) => isEmptyReport('overview', d)} empty={<EmptyState icon="analytics-outline" title={t('mobile.insights.emptyTitle')} body={t('mobile.insights.overview.empty')} />}>
-        {(data) => <StatTiles testID="overview-tiles" tiles={overviewTiles(data, t, f)} />}
-      </ResourceView>
-      <Card>
-        {INSIGHT_PAGES.map((page) => (
-          <ListRow key={page.name} icon={page.icon} title={t('mobile.insights.' + page.name + '.title')} detail={t('mobile.insights.' + page.name + '.subtitle')} onPress={() => router.push('/insights/' + page.name)} />
-        ))}
-      </Card>
+    <Screen testID="insights-screen" wide refreshControl={refresh(overview, p)}>
+      <PageTitle title={t('mobile.tabs.insights')} subtitle={t('mobile.insights.intro')} />
+      <Columns
+        start={
+          <>
+            <SectionHeader title={t('mobile.insights.overview.title')} />
+            <RangePicker days={days} onChange={setDays} />
+            <ResourceView resource={overview} feature={t('mobile.insights.overview.title')} isEmpty={(d) => isEmptyReport('overview', d)} empty={<EmptyState icon="analytics-outline" title={t('mobile.insights.emptyTitle')} body={t('mobile.insights.overview.empty')} />}>
+              {(data) => <StatTiles testID="overview-tiles" tiles={overviewTiles(data, t, f)} />}
+            </ResourceView>
+          </>
+        }
+        end={
+          <>
+            <SectionHeader title={t('mobile.today.more')} />
+            <Card>
+              {INSIGHT_PAGES.map((page) => (
+                <ListRow key={page.name} icon={page.icon} iconTone={page.tone} title={t('mobile.insights.' + page.name + '.title')} detail={t('mobile.insights.' + page.name + '.subtitle')} onPress={() => router.push('/insights/' + page.name)} />
+              ))}
+            </Card>
+          </>
+        }
+      />
     </Screen>
   );
 }

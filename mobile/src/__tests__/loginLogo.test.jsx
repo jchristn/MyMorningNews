@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, Animated } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 import { LoginLogo } from '@/components/LoginLogo';
 
@@ -30,4 +30,16 @@ test('honors reduced motion and can unmount during the hold', async () => {
   expect(screen.getByTestId('login-logo')).toBeTruthy();
   await view.unmount();
   await act(async () => jest.runAllTimers());
+});
+
+test('draws the splash glyph full screen, and the signed-out handoff fades without a hold', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  const timing = jest.spyOn(Animated, 'timing');
+  await render(<LoginLogo hold={0} fade={250} testID="launch-handoff" />);
+  const overlay = StyleSheet.flatten(screen.getByTestId('launch-handoff').props.style);
+  expect(overlay).toEqual(expect.objectContaining({ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }));
+  expect(StyleSheet.flatten(screen.getByTestId('launch-handoff-image').props.style)).toEqual(expect.objectContaining({ width: 160, height: 160 }));
+  expect(timing).toHaveBeenCalledWith(expect.anything(), { toValue: 0, duration: 250, useNativeDriver: true });
+  await act(async () => jest.advanceTimersByTime(300));
+  expect(screen.queryByTestId('launch-handoff')).toBeNull();
 });

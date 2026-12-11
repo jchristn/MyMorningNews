@@ -104,7 +104,7 @@ namespace Test.Shared.Suites
             BriefingDelta change = result.Deltas.Single(d => d.Kind == BriefingDeltaKindEnum.ChangedFact);
             Assert.True(change.FindingId == changed.Id && change.BaselineItemId == priceOld.Id && change.BaselineBriefingId == baseline.Id, "change links current and baseline evidence");
             Assert.Equal(BriefingDeltaKindEnum.Correction, result.Deltas[0].Kind, "corrections lead");
-            Assert.True(result.Sentence != null && result.Sentence.StartsWith("Compared with Rebates of ", StringComparison.Ordinal) && result.Sentence.Contains("1 new", StringComparison.Ordinal) && result.Sentence.Contains("1 correction", StringComparison.Ordinal), "sentence: " + result.Sentence);
+            Assert.True(result.Sentence != null && result.Sentence.StartsWith("Compared with the ", StringComparison.Ordinal) && result.Sentence.Contains(" issue: ", StringComparison.Ordinal) && !result.Sentence.Contains("Rebates", StringComparison.Ordinal) && result.Sentence.Contains("1 new", StringComparison.Ordinal) && result.Sentence.Contains("1 correction", StringComparison.Ordinal), "sentence: " + result.Sentence);
             Assert.True(!result.Sentence!.Contains((char)0x2014), "no em-dash");
 
             Briefing current = await server.Context.Database.Briefings.CreateAsync(new Briefing { TenantId = t, UserId = u, TopicId = topic.Id, RunId = secondRun.Id, Kind = BriefingKindEnum.Run, Title = "Rebates", Markdown = "Current", Status = BriefingStatusEnum.Ready }, token).ConfigureAwait(false);

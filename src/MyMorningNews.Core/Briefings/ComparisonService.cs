@@ -289,7 +289,7 @@ namespace MyMorningNews.Core.Briefings
             }
             else if (baselines.Count == 1)
             {
-                label = baselines[0].Title + " of " + Day(baselines[0].CreatedUtc, zone);
+                label = "the " + Day(baselines[0].CreatedUtc, zone) + " issue";
             }
             else
             {

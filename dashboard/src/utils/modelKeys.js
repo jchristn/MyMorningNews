@@ -5,11 +5,12 @@
 
 import { MODEL_TASKS } from './enums.js';
 import { effectiveAuthMethod, needsSecret } from './modelAuth.js';
+import { WEB_SEARCH } from './taskRoles.js';
 
 // The platform key reference. The server resolves it from its own environment, so the dashboard treats it as set.
 export const PLATFORM_CREDENTIAL_ID = 'platform:anthropic';
 
-export const CHAT_TASKS = MODEL_TASKS.filter((task) => task !== 'Embedding');
+export const CHAT_TASKS = MODEL_TASKS.filter((task) => task !== 'Embedding' && task !== WEB_SEARCH);
 
 function byCreated(a, b) {
   return String(a.createdUtc || '').localeCompare(String(b.createdUtc || ''));
@@ -17,16 +18,20 @@ function byCreated(a, b) {
 
 // What the server would use for a task, optionally for one topic: { endpoint, assignment, scope } where scope is
 // 'topic' (the topic's own assignment), 'tenant' (the tenant-wide assignment), or 'fallback' (the oldest active
-// endpoint able to serve the task). endpoint is null when nothing can serve it.
+// endpoint able to serve the task). endpoint is null when nothing can serve it. Web search never falls back to an
+// endpoint: it may be assigned to a search provider (assignment.searchProviderId, with no endpoint), and with no usable
+// assignment its scope is 'search', the default search providers.
 export function resolveTaskEndpoint(endpoints, assignments, task, topicId = null) {
   const list = Array.isArray(endpoints) ? endpoints : [];
   const active = (assignments || []).filter((a) => a.task === task && a.active !== false);
   const topicAssignment = topicId ? active.find((a) => a.topicId === topicId) : null;
   const assignment = topicAssignment || active.find((a) => !a.topicId) || null;
+  if (assignment && assignment.searchProviderId) return { endpoint: null, assignment, scope: topicAssignment ? 'topic' : 'tenant' };
   if (assignment) {
     const assigned = list.find((e) => e.id === assignment.modelEndpointId);
     if (assigned && assigned.active !== false) return { endpoint: assigned, assignment, scope: topicAssignment ? 'topic' : 'tenant' };
   }
+  if (task === WEB_SEARCH) return { endpoint: null, assignment: null, scope: 'search' };
   const embedding = task === 'Embedding';
   const fallback =
     list

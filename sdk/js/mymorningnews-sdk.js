@@ -3826,8 +3826,9 @@ export class ModelAssignmentsResource extends ResourceGroup {
     }
 
     /**
-     * Assign a task role to an endpoint (201 when created, 200 when updated).
-     * @param {{ task: string, modelEndpointId: string, topicId?: string, modelOverride?: string, reasoningEffort?: string }} body Body.
+     * Assign a task role to a model endpoint, or the `WebSearch` role to a model endpoint or a search provider (201 when
+     * created, 200 when updated).
+     * @param {{ task: string, modelEndpointId?: string, searchProviderId?: string, topicId?: string, modelOverride?: string, reasoningEffort?: string }} body Body.
      * @returns {Promise<object>} Assignment.
      */
     upsert(body) {
@@ -3835,7 +3836,7 @@ export class ModelAssignmentsResource extends ResourceGroup {
     }
 
     /**
-     * Remove a topic assignment override (409 for tenant defaults).
+     * Remove a topic assignment override, or the tenant's `WebSearch` assignment (409 for other tenant defaults).
      * @param {string} id Assignment.
      * @returns {Promise<null>} Resolves when removed.
      */
@@ -3865,6 +3866,16 @@ export class SearchProvidersResource extends CrudResource {
      */
     test(id, body = {}) {
         return this._req('POST', this._path(id, '/test'), { body: Object.keys(body).length > 0 ? body : undefined });
+    }
+
+    /**
+     * Run a test query through whatever serves the `WebSearch` role: the assigned model endpoint or search provider, or
+     * the default web search provider when none is assigned.
+     * @param {{ query?: string, maxResults?: number }} [body] Query.
+     * @returns {Promise<object>} Search outcome, with `providerName` naming what searched.
+     */
+    testWebSearch(body = {}) {
+        return this._req('POST', '/v1.0/api/web-search/test', { body: Object.keys(body).length > 0 ? body : undefined });
     }
 
     /**

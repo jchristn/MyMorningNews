@@ -1042,6 +1042,7 @@ class ModelTask(str, Enum):
     PODCAST_SCRIPT = "PodcastScript"
     FEEDBACK_ANALYSIS = "FeedbackAnalysis"
     EMBEDDING = "Embedding"
+    WEB_SEARCH = "WebSearch"
 
 
 class ReasoningEffort(str, Enum):
@@ -2844,6 +2845,7 @@ class ModelEndpoint(Model):
     validation, and None when never checked or after its connection settings changed. ``auth_method`` is a
     :class:`ModelAuthMethod` name; None means the provider's usual method (an API key for hosted APIs, none for
     Ollama and OpenAI-compatible servers without a key, and the server's own sign-in for agent CLIs).
+    ``supports_web_search`` (read only) tells whether the endpoint can serve the WebSearch role.
     """
     id: Optional[str] = None
     tenant_id: Optional[str] = None
@@ -2870,6 +2872,7 @@ class ModelEndpoint(Model):
     last_validation_result: Optional[str] = None
     last_validation_succeeded: Optional[bool] = None
     auth_method: Optional[str] = None
+    supports_web_search: Optional[bool] = None
     active: Optional[bool] = None
     created_utc: Optional[str] = None
     last_update_utc: Optional[str] = None
@@ -2877,12 +2880,14 @@ class ModelEndpoint(Model):
 
 @dataclass
 class ModelAssignment(Model):
-    """Assignment of a pipeline task role to a model endpoint, tenant-wide or for one topic."""
+    """Assignment of a pipeline task role, tenant-wide or for one topic, to a model endpoint. The WebSearch role may name
+    a search provider instead (``search_provider_id``); exactly one of the two is set."""
     id: Optional[str] = None
     tenant_id: Optional[str] = None
     task: Optional[str] = None
     topic_id: Optional[str] = None
     model_endpoint_id: Optional[str] = None
+    search_provider_id: Optional[str] = None
     model_override: Optional[str] = None
     reasoning_effort: Optional[str] = None
     active: Optional[bool] = None
@@ -4957,7 +4962,9 @@ class ModelAssignmentsResource(_Resource):
         return self._page(ModelAssignment, API + "/model-assignments", filters)
 
     def set(self, body: Optional[Mapping[str, Any]] = None, **fields: Any) -> ModelAssignment:
-        """Assign a task role to an endpoint (``task`` and ``model_endpoint_id``; ``topic_id`` for a topic override)."""
+        """Assign a task role to an endpoint (``task`` and ``model_endpoint_id``; ``topic_id`` for a topic override).
+
+        The WebSearch role takes ``model_endpoint_id`` or ``search_provider_id``."""
         return self._one(ModelAssignment, "PUT", API + "/model-assignments", body=_merge(body, fields))
 
     def update(self, body: Optional[Mapping[str, Any]] = None, **fields: Any) -> ModelAssignment:
@@ -4965,7 +4972,7 @@ class ModelAssignmentsResource(_Resource):
         return self.set(body, **fields)
 
     def delete(self, assignment_id: str) -> None:
-        """Remove a topic assignment override (tenant defaults cannot be deleted)."""
+        """Remove a topic assignment override, or the tenant's WebSearch assignment (other tenant defaults cannot be deleted)."""
         self._json("DELETE", API + "/model-assignments/" + _seg(assignment_id))
 
 
@@ -4996,6 +5003,10 @@ class SearchProvidersResource(_Resource):
         """Run a test query through the provider. Returns the outcome as a dict."""
         return self._json("POST", API + "/search-providers/" + _seg(provider_id) + "/test",
                           body={"query": query, "feedUrls": list(feed_urls) if feed_urls else None, "maxResults": max_results})
+
+    def test_web_search(self, query: Optional[str] = None, max_results: Optional[int] = None) -> Dict[str, Any]:
+        """Run a test query through whatever serves the WebSearch role. Returns the outcome as a dict."""
+        return self._json("POST", API + "/web-search/test", body={"query": query, "maxResults": max_results})
 
     def fetch_test(self, url: str, force_refresh: bool = False) -> Dict[str, Any]:
         """Fetch a page; force_refresh bypasses cached content and never falls back on failure."""

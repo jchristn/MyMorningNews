@@ -1089,7 +1089,8 @@
       "Composition": "Composizione",
       "PodcastScript": "Script del podcast",
       "FeedbackAnalysis": "Analisi del feedback",
-      "Embedding": "Embedding"
+      "Embedding": "Embedding",
+      "WebSearch": "Ricerca web"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "Markdown del briefing",
         "PodcastScript": "Script audio",
         "FeedbackAnalysis": "Classificazione dei motivi e preferenze",
-        "Embedding": "Vettori per deduplicazione e affinità"
+        "Embedding": "Vettori per deduplicazione e affinità",
+        "WebSearch": "Trovare pagine sul web"
       },
       "overridesTitle": "Impostazioni per argomento",
       "overridesIntro": "Un argomento può eseguire un ruolo su un endpoint diverso da quello predefinito del tenant.",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} ora gestisce {count, plural, one {# attività} other {# attività}}",
       "saveAll": "Salva tutte le modifiche ({count})",
       "savedAll": "{count, plural, one {# assegnazione salvata} other {# assegnazioni salvate}}",
-      "savedSome": "Salvate {saved} assegnazioni su {total}. Riprova le altre."
+      "savedSome": "Salvate {saved} assegnazioni su {total}. Riprova le altre.",
+      "defaultSearch": "Provider di ricerca predefiniti",
+      "groupApis": "API dei modelli",
+      "groupClis": "CLI di agenti",
+      "groupSearch": "API di ricerca",
+      "testSearch": "Prova la ricerca web",
+      "webSearchHelp": "Può occuparsene un’API di modello, una CLI di agente o un’API di ricerca. Feed, Hacker News e arXiv vengono sempre consultati in aggiunta, e gli argomenti che hanno scelto i propri provider di ricerca li mantengono. Gli endpoint Ollama e quelli compatibili con OpenAI non hanno la ricerca web. Applicare un endpoint a tutte le attività non modifica questa riga."
     },
     "calls": {
       "detailTitle": "Chiamata al modello",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "Questo argomento",
         "tenant": "Predefinito del tenant",
-        "fallback": "Primo endpoint disponibile"
+        "fallback": "Primo endpoint disponibile",
+        "search": "Provider di ricerca"
       },
       "change": "Modifica le assegnazioni nella pagina Modelli di IA",
       "view": "Visualizza le assegnazioni nella pagina Modelli di IA"
@@ -4439,6 +4448,10 @@
       "run": "Recupera",
       "updated": "Cache aggiornata",
       "status": "Stato della cache"
+    },
+    "role": {
+      "note": "Ora {name} esegue le ricerche web. SearXNG, Tavily e You.com vengono usati solo dove sono stati scelti per un argomento o per quel ruolo.",
+      "change": "Modifica nella pagina Modelli di IA"
     }
   },
   "runCharts": {

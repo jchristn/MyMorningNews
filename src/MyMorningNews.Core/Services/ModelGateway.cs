@@ -16,6 +16,7 @@ namespace MyMorningNews.Core.Services
     using MyMorningNews.Core.Models.Results;
     using MyMorningNews.Core.Requests;
     using MyMorningNews.Core.Responses;
+    using MyMorningNews.Core.Search;
     using MyMorningNews.Core.Serialization;
     using MyMorningNews.Core.Settings;
     using MyMorningNews.Core.Telemetry;
@@ -68,6 +69,7 @@ namespace MyMorningNews.Core.Services
         private readonly LoggingModule _Logging;
         private readonly ModelClientFactory _Factory;
         private readonly AgentCliService _Clis;
+        private readonly HostedSearchClient _HostedSearch;
         private readonly SemaphoreSlim _Concurrency;
         private readonly string _Header = "[ModelGateway] ";
         private bool _Disposed = false;
@@ -96,6 +98,7 @@ namespace MyMorningNews.Core.Services
             _Settings = settings;
             _Logging = logging;
             _Factory = factory ?? new ModelClientFactory(null, logging);
+            _HostedSearch = new HostedSearchClient(_Factory);
             _Clis = new AgentCliService(() => _Settings.Models, logging);
             _Concurrency = new SemaphoreSlim(settings.Pipeline.MaxConcurrentModelCalls, settings.Pipeline.MaxConcurrentModelCalls);
         }
@@ -119,6 +122,7 @@ namespace MyMorningNews.Core.Services
         public async Task<ResolvedModel> ResolveAsync(string tenantId, ModelTaskEnum task, string? topicId, string? endpointOverride, string? modelOverride, CancellationToken token = default)
         {
             if (String.IsNullOrWhiteSpace(tenantId)) throw new ArgumentNullException(nameof(tenantId));
+            if (task == ModelTaskEnum.WebSearch && String.IsNullOrEmpty(endpointOverride)) throw new ModelCallException("Web search is resolved by the search service, not as a chat task.");
             bool embedding = task == ModelTaskEnum.Embedding;
             ModelEndpoint? endpoint = null;
             ModelAssignment? assignment = null;
@@ -134,7 +138,7 @@ namespace MyMorningNews.Core.Services
                     new ModelAssignmentFilter { TenantId = tenantId, Task = task, PageSize = 100 }, token).ConfigureAwait(false);
                 assignment = assignments.Objects.FirstOrDefault(a => topicId != null && a.TopicId == topicId && a.Active)
                     ?? assignments.Objects.FirstOrDefault(a => a.TopicId == null && a.Active);
-                if (assignment != null) endpoint = await _Database.ModelEndpoints.ReadAsync(tenantId, assignment.ModelEndpointId, token).ConfigureAwait(false);
+                if (assignment?.ModelEndpointId != null) endpoint = await _Database.ModelEndpoints.ReadAsync(tenantId, assignment.ModelEndpointId, token).ConfigureAwait(false);
                 if (endpoint == null || !endpoint.Active)
                 {
                     EnumerationResult<ModelEndpoint> all = await _Database.ModelEndpoints.EnumerateAsync(
@@ -223,6 +227,70 @@ namespace MyMorningNews.Core.Services
                 state.Output = response.Text ?? String.Empty;
                 await LogAsync(state, true, null, response.StatusCode, response.FinishReason, token).ConfigureAwait(false);
                 return state.ToResult<ModelCallResult>(new ModelCallResult { Text = state.Output });
+            }
+            catch (ModelCallException ex)
+            {
+                await LogAsync(state, false, ex.Message, ex.StatusCode, null, token).ConfigureAwait(false);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Search the web with a model that has its own web search: a provider's hosted search tool, or an agent CLI. Charged
+        /// and recorded like any other model call, under the WebSearch task.
+        /// </summary>
+        /// <param name="resolved">Endpoint and model that search.</param>
+        /// <param name="search">Query and limits, with the tenant, user, topic, and run to record the call under.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Pages found, in rank order; empty when nothing relevant turned up.</returns>
+        /// <exception cref="ArgumentNullException">An argument is null.</exception>
+        /// <exception cref="ModelCallException">The call failed, or the model answered without searching.</exception>
+        public async Task<List<SearchHit>> WebSearchAsync(ResolvedModel resolved, ResearchSearchRequest search, CancellationToken token = default)
+        {
+            ArgumentNullException.ThrowIfNull(resolved);
+            ArgumentNullException.ThrowIfNull(search);
+            ModelEndpoint endpoint = resolved.Endpoint;
+            if (!endpoint.SupportsWebSearch) throw new ModelCallException(endpoint.Name + " (" + endpoint.Provider + ") has no web search of its own.");
+            ModelCallRequest request = new ModelCallRequest
+            {
+                TenantId = search.TenantId ?? endpoint.TenantId, UserId = search.UserId, TopicId = search.TopicId, RunId = search.RunId, IsDryRun = search.IsDryRun,
+                Task = ModelTaskEnum.WebSearch, ModelEndpointId = endpoint.Id, SystemPrompt = HostedSearchFormat.SystemPrompt, UserPrompt = HostedSearchFormat.UserPrompt(search)
+            };
+            if (PreCallCheck != null) await PreCallCheck(request, token).ConfigureAwait(false);
+            List<ChatMessage> messages = BuildMessages(request.SystemPrompt, request.UserPrompt);
+            CallState state = new CallState(request, resolved);
+            int? status = null;
+            try
+            {
+                string? text;
+                string? finish;
+                int searches;
+                List<SearchHit> sources;
+                if (AgentCliService.IsAgentCli(endpoint.Provider))
+                {
+                    ModelExchange exchange = await SendCliAsync(resolved, messages, request, state, token).ConfigureAwait(false);
+                    text = exchange.Text;
+                    finish = exchange.FinishReason;
+                    status = exchange.StatusCode;
+                    searches = exchange.WebSearchCount;
+                    sources = new List<SearchHit>();
+                }
+                else
+                {
+                    HostedSearchReply reply = await SendHostedSearchAsync(resolved, messages, request, state, token).ConfigureAwait(false);
+                    text = reply.Text;
+                    finish = reply.FinishReason;
+                    status = reply.StatusCode;
+                    searches = reply.SearchCount;
+                    sources = reply.Sources;
+                }
+
+                for (int i = 0; i < searches; i++) state.ToolNames.Add("web_search");
+                state.Output = text ?? String.Empty;
+                if (searches == 0) throw new ModelCallException(endpoint.Name + " answered without searching the web. Check that the model supports web search.", status);
+                List<SearchHit> hits = HostedSearchFormat.Parse(text, sources, search.MaxResults);
+                await LogAsync(state, true, null, status, finish, token).ConfigureAwait(false);
+                return hits;
             }
             catch (ModelCallException ex)
             {
@@ -893,6 +961,84 @@ namespace MyMorningNews.Core.Services
             throw new ModelCallException("Model endpoint " + resolved.Endpoint.Name + " is unreachable: " + (last?.Message ?? "unknown error"), null, true, last);
         }
 
+        private async Task<HostedSearchReply> SendHostedSearchAsync(ResolvedModel resolved, List<ChatMessage> messages, ModelCallRequest request, CallState state, CancellationToken token)
+        {
+            string? key;
+            try
+            {
+                key = await RequestSecretAsync(resolved, request, token).ConfigureAwait(false);
+            }
+            catch (VaultSecretUnavailableException ex)
+            {
+                throw new ModelCallException(ex.Message, null, false, ex);
+            }
+
+            state.Prompt = Render(messages);
+            state.Streamed = false;
+            int attempts = _Settings.Pipeline.ModelCallAttempts;
+            string task = request.Task.ToString();
+            string provider = resolved.Endpoint.Provider.ToString();
+            ModelCallException? last = null;
+            for (int attempt = 1; attempt <= attempts; attempt++)
+            {
+                token.ThrowIfCancellationRequested();
+                state.Attempts++;
+                Stopwatch sw = Stopwatch.StartNew();
+                using (Activity? span = MyMorningNewsTelemetry.StartSpan("polyprompt web search", ActivityKind.Client))
+                {
+                    span?.SetTag("mymorningnews.task", task);
+                    span?.SetTag("gen_ai.system", provider);
+                    span?.SetTag("gen_ai.request.model", resolved.Model);
+                    HostedSearchReply? reply = null;
+                    await _Concurrency.WaitAsync(token).ConfigureAwait(false);
+                    try
+                    {
+                        reply = await _HostedSearch.SearchAsync(resolved, key, messages[0].Text ?? String.Empty, messages[1].Text ?? String.Empty, token).ConfigureAwait(false);
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        throw new ModelCallException(ErrorText.Plain(ex), null, false, ex);
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !token.IsCancellationRequested))
+                    {
+                        string detail = ex is OperationCanceledException ? "it did not answer in time" : ex.Message;
+                        last = new ModelCallException("Model endpoint " + resolved.Endpoint.Name + " is unreachable: " + detail, null, true, ex);
+                    }
+                    finally
+                    {
+                        _Concurrency.Release();
+                    }
+
+                    double seconds = sw.Elapsed.TotalSeconds;
+                    state.DurationMs += seconds * 1000;
+                    string outcome = "unreachable";
+                    if (reply != null)
+                    {
+                        Accumulate(state, reply.Usage, task, provider);
+                        MyMorningNewsTelemetry.Record(MyMorningNewsTelemetry.LlmCallDuration, seconds, "task", task, "provider", provider);
+                        bool refused = reply.Success && String.Equals(reply.FinishReason, "refusal", StringComparison.OrdinalIgnoreCase);
+                        outcome = refused ? "refusal" : reply.Success ? "success" : IsTransient(reply.StatusCode) ? "retryable_error" : "error";
+                    }
+
+                    MyMorningNewsTelemetry.Increment(MyMorningNewsTelemetry.LlmCalls, "task", task, "provider", provider, "outcome", outcome);
+                    if (reply != null && outcome == "success") return reply;
+                    if (reply != null && outcome == "refusal") throw new ModelRefusalException("The model declined the search.");
+                    if (reply != null)
+                    {
+                        bool transient = outcome == "retryable_error";
+                        last = new ModelCallException("Web search with " + resolved.Endpoint.Name + " failed (" + (reply.StatusCode?.ToString() ?? "no status") + "): " + (reply.Error ?? "unknown error"), reply.StatusCode, transient);
+                        if (!transient) throw last;
+                    }
+
+                    span?.SetStatus(ActivityStatusCode.Error, last?.Message);
+                }
+
+                if (attempt < attempts) await Task.Delay(Backoff(attempt), token).ConfigureAwait(false);
+            }
+
+            throw last ?? new ModelCallException(resolved.Endpoint.Name + " did not answer.", null, true);
+        }
+
         private async Task<ModelExchange> SendCliAsync(ResolvedModel resolved, List<ChatMessage> messages, ModelCallRequest request, CallState state, CancellationToken token)
         {
             ModelEndpoint endpoint = resolved.Endpoint;
@@ -929,7 +1075,9 @@ namespace MyMorningNews.Core.Services
                     CliAgentResult result;
                     try
                     {
-                        result = await _Clis.RunAsync(endpoint, secret, resolved.Model, messages, token).ConfigureAwait(false);
+                        result = request.Task == ModelTaskEnum.WebSearch
+                            ? await _Clis.RunWebSearchAsync(endpoint, secret, resolved.Model, messages, token).ConfigureAwait(false)
+                            : await _Clis.RunAsync(endpoint, secret, resolved.Model, messages, token).ConfigureAwait(false);
                     }
                     catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is System.ComponentModel.Win32Exception || ex is System.IO.IOException || ex is UnauthorizedAccessException)
                     {
@@ -949,7 +1097,7 @@ namespace MyMorningNews.Core.Services
                     if (result.Succeeded)
                     {
                         MyMorningNewsTelemetry.Increment(MyMorningNewsTelemetry.LlmCalls, "task", task, "provider", provider, "outcome", "success");
-                        return new ModelExchange { Text = result.Text, FinishReason = "stop", StatusCode = 200, AssistantMessage = ChatMessage.Assistant(result.Text ?? String.Empty) };
+                        return new ModelExchange { Text = result.Text, FinishReason = "stop", StatusCode = 200, WebSearchCount = CountWebSearches(result), AssistantMessage = ChatMessage.Assistant(result.Text ?? String.Empty) };
                     }
 
                     int? status;
@@ -984,6 +1132,13 @@ namespace MyMorningNews.Core.Services
             }
 
             throw last ?? new ModelCallException(endpoint.Name + " did not answer.", null, true);
+        }
+
+        private static int CountWebSearches(CliAgentResult result)
+        {
+            // Claude Code names the tool WebSearch, Codex web_search, and Gemini CLI google_web_search.
+            return result.Events.Count(e => e.Kind == CliAgentEventKind.ToolUse && e.ToolName != null
+                && e.ToolName.Replace("_", String.Empty, StringComparison.Ordinal).Contains("websearch", StringComparison.OrdinalIgnoreCase));
         }
 
         private static string? FirstLine(string? text)

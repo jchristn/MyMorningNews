@@ -220,12 +220,14 @@ ENTITIES = [
         'uniques': [['tenantid', 'name']],
     },
     {
+        # HAND-EDITED after generation (SearchProviderId and the nullable endpoint, migration 43): do not --force.
         'name': 'ModelAssignment', 'table': 'modelassignments', 'prefix': 'mda_',
         'doc': 'Assignment of a pipeline task role to a model endpoint, tenant-wide or for one topic.',
         'fields': [
             f('Task', 'enum:ModelTaskEnum', doc='Task role.', default='Synthesis', filter=True),
             f('TopicId', doc='Topic override; null for the tenant default.', nullable=True, length=64, filter=True),
-            f('ModelEndpointId', doc='Model endpoint.', required=True, length=64, filter=True, fk=('modelendpoints', 'CASCADE')),
+            f('ModelEndpointId', doc='Model endpoint. Null only when the WebSearch role names a search provider.', nullable=True, length=64, filter=True, fk=('modelendpoints', 'CASCADE')),
+            f('SearchProviderId', doc='Search provider for the WebSearch role; null when a model endpoint serves the role.', nullable=True, length=64, fk=('searchproviders', 'CASCADE')),
             f('ModelOverride', doc='Model name overriding the endpoint default.', nullable=True, length=256),
             f('ReasoningEffort', 'enum:ReasoningEffortEnum', doc='Reasoning effort for this role.', nullable=True),
         ],
@@ -1419,7 +1421,7 @@ ENUMS = [
     ('ModelTaskEnum', 'Pipeline task role used to pick a model.', [('Refinement', 'Topic refinement wizard.'), ('QueryPlanning', 'Search query planning.'),
         ('Extraction', 'Finding and evidence extraction.'), ('Scoring', 'Relevance scoring.'), ('Synthesis', 'Run synthesis.'), ('Prediction', 'Predictions and reviews.'),
         ('Suggestion', 'Dig-into suggestions.'), ('Composition', 'Briefing composition.'), ('PodcastScript', 'Audio script.'), ('FeedbackAnalysis', 'Feedback tagging and preference distillation.'),
-        ('Embedding', 'Embeddings.')]),
+        ('Embedding', 'Embeddings.'), ('WebSearch', 'Web search during research. Served by a model endpoint with hosted web search, an agent CLI, or a search provider.')]),
     ('UsageGroupByEnum', 'Grouping for usage and cost reports.', [('User', 'Attributed user.'), ('Model', 'Model name.'), ('Task', 'Task role.'), ('Provider', 'Provider.'),
         ('Topic', 'Topic.'), ('PromptKey', 'Prompt key.'), ('Day', 'Calendar day (UTC).'), ('Tenant', 'Tenant (platform-wide reports only).')]),
     ('RequestTypeEnum', 'Classified request type; each maps to a required (resource, operation) pair in OperationScopeMap.', [

@@ -431,7 +431,7 @@ python3 src/Tools/apidocs/generate_postman.py --launch
 
 ## Route reference
 
-431 routes in 54 groups. Generated from `/openapi.json`, the route handlers, and `src/Tools/apidocs/supplement.json`; do not edit by hand.
+432 routes in 54 groups. Generated from `/openapi.json`, the route handlers, and `src/Tools/apidocs/supplement.json`; do not edit by hand.
 
 | Group | Routes | What it covers |
 |---|---|---|
@@ -460,7 +460,7 @@ python3 src/Tools/apidocs/generate_postman.py --launch
 | [Requests](#requests) | 10 | One-time research requests: a report, podcast, or email summary produced once, now or at a set time. A request can later become a recurring topic. |
 | [Schedules](#schedules) | 7 | When topics, editions, and requests run. Interval, days-of-week, days-of-month, one-time, and cron schedules, each in a time zone. Preview validates a schedule and lists its next runs. |
 | [Runs](#runs) | 18 | Research runs and their stages, cost, search queries, search results, and model calls. Every run and every stage carries its estimated cost; see [Run and stage cost](#run-and-stage-cost). A run can be watched live over server-sent events, canceled, or retried from a later stage. |
-| [Search](#search) | 11 | Search providers (SearXNG, Tavily, You.com, RSS, Hacker News, arXiv, hosted model web search), per-topic provider choices, and test tools for queries and page fetches. |
+| [Search](#search) | 12 | Search providers (SearXNG, Tavily, You.com, RSS, Hacker News, arXiv, hosted model web search), per-topic provider choices, and test tools for queries and page fetches. |
 | [Findings](#findings) | 6 | Ranked results from runs, each backed by evidence. Findings can be pinned or hidden. |
 | [Sources](#sources) | 3 | Pages the pipeline fetched for your topics, with their extracted text. |
 | [Predictions](#predictions) | 6 | Forecasts the pipeline extracted, with confidence and a horizon. They are resolved by hand or by accepting a proposed review. |
@@ -2976,7 +2976,7 @@ Model endpoints (Anthropic, OpenAI, Gemini, xAI, Ollama, compatible servers, and
 | POST | [`/v1.0/api/model-endpoints`](#post-v10apimodel-endpoints) | Create a model endpoint |
 | POST | [`/v1.0/api/model-endpoints/enumerate`](#post-v10apimodel-endpointsenumerate) | List model endpoints |
 | GET | [`/v1.0/api/model-assignments`](#get-v10apimodel-assignments) | List task role assignments |
-| PUT | [`/v1.0/api/model-assignments`](#put-v10apimodel-assignments) | Assign a task role to an endpoint |
+| PUT | [`/v1.0/api/model-assignments`](#put-v10apimodel-assignments) | Assign a task role to a model endpoint, or the WebSearch role to a model endpoint or a search provider |
 | POST | [`/v1.0/api/model-assignments/enumerate`](#post-v10apimodel-assignmentsenumerate) | List task role assignments |
 | GET | [`/v1.0/api/llm-calls`](#get-v10apillm-calls) | List model calls |
 | POST | [`/v1.0/api/llm-calls/enumerate`](#post-v10apillm-callsenumerate) | List model calls |
@@ -2987,7 +2987,7 @@ Model endpoints (Anthropic, OpenAI, Gemini, xAI, Ollama, compatible servers, and
 | GET | [`/v1.0/api/model-endpoints/{id}/models`](#get-v10apimodel-endpointsidmodels) | List models offered by an endpoint |
 | POST | [`/v1.0/api/model-endpoints/{id}/models/enumerate`](#post-v10apimodel-endpointsidmodelsenumerate) | List models offered by an endpoint |
 | POST | [`/v1.0/api/model-endpoints/{id}/test`](#post-v10apimodel-endpointsidtest) | Send a sample prompt |
-| DELETE | [`/v1.0/api/model-assignments/{id}`](#delete-v10apimodel-assignmentsid) | Remove a topic assignment override |
+| DELETE | [`/v1.0/api/model-assignments/{id}`](#delete-v10apimodel-assignmentsid) | Remove a topic assignment override, or the tenant's WebSearch assignment |
 | GET | [`/v1.0/api/llm-calls/{id}`](#get-v10apillm-callsid) | Read a model call with payloads |
 
 ### GET /v1.0/api/model-endpoints
@@ -3100,7 +3100,7 @@ curl -s -X POST "http://127.0.0.1:12100/v1.0/api/model-endpoints/enumerate" \
 | Query parameter | Type | Notes |
 |---|---|---|
 | `topicId` | string | Only records for this topic. |
-| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task. |
+| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task. |
 
 Also takes the [paging parameters](#paging-sorting-and-filtering) (`pageNumber`, `pageSize`, `sortBy`, `sortDirection`, `search`, `fromUtc`, `toUtc`).
 
@@ -3118,7 +3118,7 @@ curl -s "http://127.0.0.1:12100/v1.0/api/model-assignments?pageSize=10" \
 
 ### PUT /v1.0/api/model-assignments
 
-**Assign a task role to an endpoint.**
+**Assign a task role to a model endpoint, or the WebSearch role to a model endpoint or a search provider.**
 
 - Auth: `ModelEndpoint:Update` (`ModelWrite`).
 - Response: [`ModelAssignment`](#modelassignment)
@@ -3157,7 +3157,7 @@ curl -s -X PUT "http://127.0.0.1:12100/v1.0/api/model-assignments" \
 | Query parameter | Type | Notes |
 |---|---|---|
 | `topicId` | string | Only records for this topic. |
-| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task. |
+| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task. |
 
 Also takes the [paging parameters](#paging-sorting-and-filtering) (`pageNumber`, `pageSize`, `sortBy`, `sortDirection`, `search`, `fromUtc`, `toUtc`).
 
@@ -3200,7 +3200,7 @@ curl -s -X POST "http://127.0.0.1:12100/v1.0/api/model-assignments/enumerate" \
 | `topicId` | string | Only records for this topic. |
 | `success` | boolean | Only successful (true) or failed (false) calls. |
 | `isDryRun` | boolean | Only dry-run (true) or real (false) calls. |
-| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task. |
+| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task. |
 
 Also takes the [paging parameters](#paging-sorting-and-filtering) (`pageNumber`, `pageSize`, `sortBy`, `sortDirection`, `search`, `fromUtc`, `toUtc`).
 
@@ -3236,7 +3236,7 @@ curl -s "http://127.0.0.1:12100/v1.0/api/llm-calls?pageSize=10" \
 | `topicId` | string | Only records for this topic. |
 | `success` | boolean | Only successful (true) or failed (false) calls. |
 | `isDryRun` | boolean | Only dry-run (true) or real (false) calls. |
-| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task. |
+| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task. |
 
 Also takes the [paging parameters](#paging-sorting-and-filtering) (`pageNumber`, `pageSize`, `sortBy`, `sortDirection`, `search`, `fromUtc`, `toUtc`).
 
@@ -3470,7 +3470,7 @@ curl -s -X POST "http://127.0.0.1:12100/v1.0/api/model-endpoints/mdl_mwpee2b8_Nm
 
 ### DELETE /v1.0/api/model-assignments/{id}
 
-**Remove a topic assignment override.**
+**Remove a topic assignment override, or the tenant's WebSearch assignment.**
 
 - Auth: `ModelEndpoint:Update` (`ModelWrite`).
 - Response: No body
@@ -3746,7 +3746,7 @@ Model usage and cost, grouped or bucketed over time. Members see their own; admi
 | `bucketMinutes` | integer | Bucket width in minutes for time series. |
 | `allTenants` | boolean | Global administrators: true for every tenant. |
 | `groupBy` | enum (`User`, `Model`, `Task`, `Provider`, `Topic`, `PromptKey`, `Day`, `Tenant`) | Row grouping. Tenant needs allTenants=true. |
-| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task. |
+| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task. |
 
 | Status | Meaning |
 |---|---|
@@ -3780,7 +3780,7 @@ curl -s "http://127.0.0.1:12100/v1.0/api/usage/report" \
 | `bucketMinutes` | integer | Bucket width in minutes. Default 1440, maximum 43200. |
 | `allTenants` | boolean | Global administrators: true for every tenant. |
 | `groupBy` | enum (`User`, `Model`, `Task`, `Provider`, `Topic`, `PromptKey`, `Day`, `Tenant`) | Optional. Adds `groups` (range totals per group) and `rows` on each bucket. `Day` is refused, and `Tenant` needs `allTenants=true`. Omit for a series that is not grouped. |
-| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task. |
+| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task. |
 
 | Status | Meaning |
 |---|---|
@@ -3811,7 +3811,7 @@ curl -s "http://127.0.0.1:12100/v1.0/api/usage/timeseries" \
 | `top` | integer | Most rows to return. Default 50, maximum 1000. |
 | `bucketMinutes` | integer | Bucket width in minutes for time series. |
 | `groupBy` | enum (`User`, `Model`, `Task`, `Provider`, `Topic`, `PromptKey`, `Day`, `Tenant`) | Row grouping. Tenant needs allTenants=true. |
-| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task. |
+| `task` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task. |
 | `userId` | string | Ignored; this route always reports the caller. Read by the handler; not declared in the OpenAPI document. |
 
 | Status | Meaning |
@@ -7132,6 +7132,7 @@ Search providers (SearXNG, Tavily, You.com, RSS, Hacker News, arXiv, hosted mode
 | GET | [`/v1.0/api/search-providers`](#get-v10apisearch-providers) | List search providers |
 | POST | [`/v1.0/api/search-providers`](#post-v10apisearch-providers) | Add a search provider |
 | POST | [`/v1.0/api/search-providers/enumerate`](#post-v10apisearch-providersenumerate) | List search providers |
+| POST | [`/v1.0/api/web-search/test`](#post-v10apiweb-searchtest) | Run a test query through whatever serves the WebSearch role: the assigned model endpoint or search provider, or the default web search provider when none is assigned |
 | POST | [`/v1.0/api/fetch/test`](#post-v10apifetchtest) | Fetch a page as the research pipeline would |
 | GET | [`/v1.0/api/search-providers/{id}`](#get-v10apisearch-providersid) | Read a search provider |
 | PUT | [`/v1.0/api/search-providers/{id}`](#put-v10apisearch-providersid) | Update a search provider |
@@ -7228,6 +7229,36 @@ Request body: [`EnumerationQuery`](#enumerationquery).
 
 ```bash
 curl -s -X POST "http://127.0.0.1:12100/v1.0/api/search-providers/enumerate" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" --data-binary @body.json
+```
+
+### POST /v1.0/api/web-search/test
+
+**Run a test query through whatever serves the WebSearch role: the assigned model endpoint or search provider, or the default web search provider when none is assigned.**
+
+- Auth: `ModelEndpoint:Execute` (`ModelExecute`).
+- Response: [`SearchOutcome`](#searchoutcome)
+
+Request body: [`SearchTestRequest`](#searchtestrequest).
+
+```json
+{
+  "query": "sodium-ion grid storage",
+  "maxResults": 5
+}
+```
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Bad Request: `BadRequest`, `TenantRequired` |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 409 | Conflict |
+
+```bash
+curl -s -X POST "http://127.0.0.1:12100/v1.0/api/web-search/test" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" --data-binary @body.json
 ```
@@ -11186,7 +11217,7 @@ Prompt templates by key and scope, topic overrides, version history, rollback, r
 | `topicId` | string | Only records for this topic. |
 | `isCustomized` | boolean | Only prompts changed from the shipped default. |
 | `tenantOnly` | boolean | Only tenant-level prompts, not topic overrides. |
-| `role` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task the prompt serves. |
+| `role` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task the prompt serves. |
 
 Also takes the [paging parameters](#paging-sorting-and-filtering) (`pageNumber`, `pageSize`, `sortBy`, `sortDirection`, `search`, `fromUtc`, `toUtc`).
 
@@ -11215,7 +11246,7 @@ curl -s "http://127.0.0.1:12100/v1.0/api/prompts?pageSize=10" \
 | `topicId` | string | Only records for this topic. |
 | `isCustomized` | boolean | Only prompts changed from the shipped default. |
 | `tenantOnly` | boolean | Only tenant-level prompts, not topic overrides. |
-| `role` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`) | Model task the prompt serves. |
+| `role` | enum (`Refinement`, `QueryPlanning`, `Extraction`, `Scoring`, `Synthesis`, `Prediction`, `Suggestion`, `Composition`, `PodcastScript`, `FeedbackAnalysis`, `Embedding`, `WebSearch`) | Model task the prompt serves. |
 
 Also takes the [paging parameters](#paging-sorting-and-filtering) (`pageNumber`, `pageSize`, `sortBy`, `sortDirection`, `search`, `fromUtc`, `toUtc`).
 
@@ -16691,7 +16722,7 @@ Returned by [GET /v1.0/api/media/{id}](#get-v10apimediaid).
 
 #### ModelAssignment
 
-Assignment of a pipeline task role to a model endpoint, tenant-wide or for one topic.
+Assignment of a pipeline task role, tenant-wide or for one topic, to a model endpoint. The WebSearch role may name a search provider instead. Exactly one of the two targets is set.
 
 Returned by [GET /v1.0/api/model-assignments](#get-v10apimodel-assignments), [PUT /v1.0/api/model-assignments](#put-v10apimodel-assignments), [POST /v1.0/api/model-assignments/enumerate](#post-v10apimodel-assignmentsenumerate).
 
@@ -16701,7 +16732,8 @@ Returned by [GET /v1.0/api/model-assignments](#get-v10apimodel-assignments), [PU
 | `tenantId` | string | Tenant identifier. |
 | `task` | [`ModelTaskEnum`](#modeltaskenum) | Task role. |
 | `topicId` | string | Topic override; null for the tenant default. May be null. |
-| `modelEndpointId` | string | Model endpoint. |
+| `modelEndpointId` | string | Model endpoint. Null only when the WebSearch role names a search provider. May be null. |
+| `searchProviderId` | string | Search provider for the WebSearch role; null when a model endpoint serves the role. May be null. |
 | `modelOverride` | string | Model name overriding the endpoint default. May be null. |
 | `reasoningEffort` | [`ReasoningEffortEnum`](#reasoningeffortenum) | Reasoning effort for this role. May be null. |
 | `active` | boolean | Whether the record is active. |
@@ -16710,7 +16742,7 @@ Returned by [GET /v1.0/api/model-assignments](#get-v10apimodel-assignments), [PU
 
 #### ModelAssignmentUpsertRequest
 
-Assign a task role to a model endpoint.
+Assign a task role to a model endpoint, or the WebSearch role to a model endpoint or a search provider.
 
 Request body of [PUT /v1.0/api/model-assignments](#put-v10apimodel-assignments).
 
@@ -16718,7 +16750,8 @@ Request body of [PUT /v1.0/api/model-assignments](#put-v10apimodel-assignments).
 |---|---|---|
 | `task` | [`ModelTaskEnum`](#modeltaskenum) | Task role. |
 | `topicId` | string | Topic override; null for the tenant default. |
-| `modelEndpointId` | string | Model endpoint. |
+| `modelEndpointId` | string | Model endpoint. Required unless searchProviderId is given. |
+| `searchProviderId` | string | Search provider, for the WebSearch role only. Give this or modelEndpointId, not both. |
 | `modelOverride` | string | Model name override. |
 | `reasoningEffort` | [`ReasoningEffortEnum`](#reasoningeffortenum) | Reasoning effort. |
 
@@ -16781,6 +16814,7 @@ Returned by [GET /v1.0/api/model-endpoints](#get-v10apimodel-endpoints), [POST /
 | `lastUpdateUtc` | date-time | UTC time of the last update. |
 | `lastValidationSucceeded` | boolean | Whether the endpoint last proved it works: true after a successful validation or model call, false after a failed validation, null when never checked or after its connection settings changed. |
 | `authMethod` | [`ModelAuthMethodEnum`](#modelauthmethodenum) | How the endpoint signs in. Null means the provider's usual method: an API key for hosted APIs, none for Ollama and OpenAI-compatible servers without a key, and the server's own sign-in for agent CLIs. |
+| `supportsWebSearch` | boolean | Whether this endpoint can serve the WebSearch role with its provider's own web search. Read only; set by the server from the provider. |
 
 #### ModelEndpointUpsertRequest
 
@@ -18588,11 +18622,12 @@ One search result.
 
 The result of searching one provider: hits, timing, and an error when the provider failed.
 
-Returned by [POST /v1.0/api/search-providers/{id}/test](#post-v10apisearch-providersidtest).
+Returned by [POST /v1.0/api/web-search/test](#post-v10apiweb-searchtest), [POST /v1.0/api/search-providers/{id}/test](#post-v10apisearch-providersidtest).
 
 | Field | Type | Description |
 |---|---|---|
 | `providerId` | string | Search provider ID. |
+| `providerName` | string | Name of the search provider, or of the model endpoint that searched. |
 | `kind` | string | Provider kind. |
 | `success` | boolean | Whether the provider answered. |
 | `error` | string | Error message when it failed. |
@@ -18706,12 +18741,14 @@ Search and fetch settings (plan sections 8.3 and 15).
 | `perDomainDelayMs` | integer | Minimum delay between requests to one domain in milliseconds. Default 1500. Minimum 0, maximum 60000. |
 | `maxFetchBytes` | integer | Largest page fetched in bytes. Default 2097152 (2 MB). Minimum 65536, maximum 52428800. |
 | `maxAttempts` | integer | Attempts per search request, counting the first. A request that gets 408, 429, 500, 502, 503, or 504 is retried after the Retry-After delay (at most 5 seconds) or an exponential backoff from 500 ms. Default 3. Minimum 1 (no retry), maximum 6. |
+| `searxngMaxConcurrent` | integer | Most SearXNG requests in flight at once across the whole server. SearXNG scrapes public engines that rate limit and block bursts, so scheduled runs that start together are queued here. Default 2. Minimum 1, maximum 32. |
+| `searxngMinIntervalMs` | integer | Minimum gap between the starts of two SearXNG requests across the whole server, in milliseconds. Default 1500. Minimum 0, maximum 60000. |
 
 #### SearchTestRequest
 
 Run a test query against a provider.
 
-Request body of [POST /v1.0/api/search-providers/{id}/test](#post-v10apisearch-providersidtest).
+Request body of [POST /v1.0/api/web-search/test](#post-v10apiweb-searchtest), [POST /v1.0/api/search-providers/{id}/test](#post-v10apisearch-providersidtest).
 
 | Field | Type | Description |
 |---|---|---|
@@ -20891,6 +20928,7 @@ Pipeline task role used to pick a model.
 | `PodcastScript` | Audio script. |
 | `FeedbackAnalysis` | Feedback tagging and preference distillation. |
 | `Embedding` | Embeddings. |
+| `WebSearch` | Web search during research. Served by a model endpoint with hosted web search, an agent CLI, or a search provider. |
 
 #### NotificationChannelEnum
 

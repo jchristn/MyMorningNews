@@ -218,6 +218,17 @@ namespace MyMorningNews.Core.Models
         /// </summary>
         public ModelAuthMethodEnum? AuthMethod { get; set; } = null;
 
+        /// <summary>
+        /// Whether this endpoint can serve the WebSearch role with its provider's own web search. Read only; set by the server from the provider.
+        /// </summary>
+        public bool SupportsWebSearch
+        {
+            get
+            {
+                return SupportsChat && WebSearchSupport.Supports(Provider);
+            }
+        }
+
         #endregion
 
         #region Private-Members

@@ -406,6 +406,9 @@ await client.modelEndpoints.validate(ep.id); // { reachable, succeeded, ... }; t
 await client.modelEndpoints.models(ep.id);
 await client.modelEndpoints.test(ep.id, { prompt: 'Say hello.' }); // model call
 await client.modelAssignments.upsert({ task: 'Synthesis', topicId, modelEndpointId: ep.id });
+// Web search takes a model that can search (supportsWebSearch) or a search provider; removing the assignment goes back to the default providers
+await client.modelAssignments.upsert({ task: 'WebSearch', searchProviderId });
+await client.searchProviders.testWebSearch({ query: 'battery' });
 await client.modelAssignments.list({ topicId });
 ```
 

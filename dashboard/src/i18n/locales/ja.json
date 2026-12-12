@@ -1089,7 +1089,8 @@
       "Composition": "作成",
       "PodcastScript": "ポッドキャスト台本",
       "FeedbackAnalysis": "フィードバック分析",
-      "Embedding": "埋め込み"
+      "Embedding": "埋め込み",
+      "WebSearch": "ウェブ検索"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "ブリーフィングの Markdown",
         "PodcastScript": "音声の台本",
         "FeedbackAnalysis": "理由のタグ付けと好み",
-        "Embedding": "重複除去と類似度のためのベクトル"
+        "Embedding": "重複除去と類似度のためのベクトル",
+        "WebSearch": "ウェブ上のページを探す"
       },
       "overridesTitle": "トピックの上書き",
       "overridesIntro": "トピックごとに、テナントのデフォルトとは別のエンドポイントでロールを実行できます。",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} が{count, plural, other { # 件のタスク}}を処理するようになりました",
       "saveAll": "すべての変更を保存 ({count})",
       "savedAll": "{count, plural, other {# 件の割り当てを保存しました}}",
-      "savedSome": "{total} 件中 {saved} 件の割り当てを保存しました。残りをもう一度お試しください。"
+      "savedSome": "{total} 件中 {saved} 件の割り当てを保存しました。残りをもう一度お試しください。",
+      "defaultSearch": "既定の検索プロバイダー",
+      "groupApis": "モデル API",
+      "groupClis": "エージェント CLI",
+      "groupSearch": "検索 API",
+      "testSearch": "ウェブ検索をテスト",
+      "webSearchHelp": "モデル API、エージェント CLI、検索 API のいずれかが担当できます。フィード、Hacker News、arXiv は常に併用され、独自の検索プロバイダーを選んだトピックはその設定を維持します。Ollama と OpenAI 互換のエンドポイントにはウェブ検索がありません。1 つのエンドポイントをすべてのタスクに適用しても、この行は変わりません。"
     },
     "calls": {
       "detailTitle": "モデル呼び出し",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "このトピック",
         "tenant": "テナントのデフォルト",
-        "fallback": "最初に利用可能なエンドポイント"
+        "fallback": "最初に利用可能なエンドポイント",
+        "search": "検索プロバイダー"
       },
       "change": "[モデル] ページで割り当てを変更",
       "view": "[モデル] ページで割り当てを表示"
@@ -4439,6 +4448,10 @@
       "run": "取得",
       "updated": "キャッシュ更新済み",
       "status": "キャッシュの状態"
+    },
+    "role": {
+      "note": "現在は {name} がウェブ検索を行っています。SearXNG、Tavily、You.com は、トピックまたはこの役割に選ばれている場合にのみ使われます。",
+      "change": "モデルページで変更"
     }
   },
   "runCharts": {

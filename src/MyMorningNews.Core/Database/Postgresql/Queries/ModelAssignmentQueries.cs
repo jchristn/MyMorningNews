@@ -15,7 +15,7 @@ namespace MyMorningNews.Core.Database.Postgresql.Queries
         /// <summary>
         /// Column list in model order.
         /// </summary>
-        public const string Columns = "id, tenantid, task, topicid, modelendpointid, modeloverride, reasoningeffort, active, createdutc, lastupdateutc";
+        public const string Columns = "id, tenantid, task, topicid, modelendpointid, modeloverride, reasoningeffort, active, createdutc, lastupdateutc, searchproviderid";
 
         /// <summary>
         /// Schema statements: table and indexes. Idempotent.
@@ -42,12 +42,12 @@ namespace MyMorningNews.Core.Database.Postgresql.Queries
         /// <summary>
         /// Insert statement with positional parameters in column order.
         /// </summary>
-        public const string Insert = "INSERT INTO modelassignments (" + Columns + ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)";
+        public const string Insert = "INSERT INTO modelassignments (" + Columns + ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)";
 
         /// <summary>
         /// Update statement. $1 is id, $2 is tenantid, then the mutable columns in model order.
         /// </summary>
-        public const string Update = "UPDATE modelassignments SET task = $3, topicid = $4, modelendpointid = $5, modeloverride = $6, reasoningeffort = $7, active = $8, lastupdateutc = $9 WHERE id = $1 AND tenantid = $2";
+        public const string Update = "UPDATE modelassignments SET task = $3, topicid = $4, modelendpointid = $5, modeloverride = $6, reasoningeffort = $7, active = $8, lastupdateutc = $9, searchproviderid = $10 WHERE id = $1 AND tenantid = $2";
 
         /// <summary>
         /// Select by identifier within a tenant.

@@ -1089,7 +1089,8 @@
       "Composition": "Erstellung",
       "PodcastScript": "Podcast-Skript",
       "FeedbackAnalysis": "Feedback-Analyse",
-      "Embedding": "Embedding"
+      "Embedding": "Embedding",
+      "WebSearch": "Websuche"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "Briefing-Markdown",
         "PodcastScript": "Audioskript",
         "FeedbackAnalysis": "Begründungs-Tagging und Präferenzen",
-        "Embedding": "Vektoren für Duplikaterkennung und Affinität"
+        "Embedding": "Vektoren für Duplikaterkennung und Affinität",
+        "WebSearch": "Seiten im Web finden"
       },
       "overridesTitle": "Themenüberschreibungen",
       "overridesIntro": "Ein Thema kann eine Rolle auf einem anderen Endpunkt als dem Mandantenstandard ausführen.",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} bedient jetzt {count, plural, one {# Aufgabe} other {# Aufgaben}}",
       "saveAll": "Alle Änderungen speichern ({count})",
       "savedAll": "{count, plural, one {# Zuweisung gespeichert} other {# Zuweisungen gespeichert}}",
-      "savedSome": "{saved} von {total} Zuweisungen gespeichert. Versuchen Sie die übrigen erneut."
+      "savedSome": "{saved} von {total} Zuweisungen gespeichert. Versuchen Sie die übrigen erneut.",
+      "defaultSearch": "Standard-Suchanbieter",
+      "groupApis": "Modell-APIs",
+      "groupClis": "Agenten-CLIs",
+      "groupSearch": "Such-APIs",
+      "testSearch": "Websuche testen",
+      "webSearchHelp": "Das kann eine Modell-API, eine Agenten-CLI oder eine Such-API übernehmen. Feeds, Hacker News und arXiv laufen immer zusätzlich, und Themen mit eigenen Suchanbietern behalten diese. Ollama- und OpenAI-kompatible Endpunkte haben keine Websuche. Wenn Sie einen Endpunkt auf alle Aufgaben anwenden, bleibt diese Zeile unverändert."
     },
     "calls": {
       "detailTitle": "Modellaufruf",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "Dieses Thema",
         "tenant": "Mandantenstandard",
-        "fallback": "Erster verfügbarer Endpunkt"
+        "fallback": "Erster verfügbarer Endpunkt",
+        "search": "Suchanbieter"
       },
       "change": "Zuweisungen auf der Seite Modelle ändern",
       "view": "Zuweisungen auf der Seite Modelle anzeigen"
@@ -4439,6 +4448,10 @@
       "run": "Abrufen",
       "updated": "Cache aktualisiert",
       "status": "Cache-Status"
+    },
+    "role": {
+      "note": "{name} führt jetzt die Websuchen aus. SearXNG, Tavily und You.com werden nur dort verwendet, wo sie für ein Thema oder für diese Rolle ausgewählt sind.",
+      "change": "Auf der Seite Modelle ändern"
     }
   },
   "runCharts": {

@@ -38,7 +38,7 @@ namespace MyMorningNews.Core.Pipeline.Stages
             string tenant = ctx.Run.TenantId;
             ctx.Dimensions = (await services.Database.TopicDimensions.EnumerateAsync(new TopicDimensionFilter { TenantId = tenant, TopicId = ctx.Topic.Id, PageSize = 500 }, token).ConfigureAwait(false)).Objects.OrderBy(d => d.SortOrder).ToList();
             ctx.Constraints = (await services.Database.TopicConstraints.EnumerateAsync(new TopicConstraintFilter { TenantId = tenant, TopicId = ctx.Topic.Id, PageSize = 500 }, token).ConfigureAwait(false)).Objects;
-            ctx.Providers = await services.Search.ProvidersForTopicAsync(tenant, ctx.Topic.Id, token).ConfigureAwait(false);
+            ctx.Providers = await services.Search.SearchersAsync(tenant, ctx.Topic.Id, ctx.Topic.UserId, token).ConfigureAwait(false);
             ctx.SinceUtc = ctx.Topic.LastRunUtc;
 
             RunHistorySnapshot history = await new MyMorningNews.Core.Briefings.HistoryContextService(services.Database).ResolveAsync(ctx.Topic, ctx.Run, token).ConfigureAwait(false);

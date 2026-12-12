@@ -154,7 +154,7 @@ namespace MyMorningNews.Server
             PromptService prompts = new PromptService(_Database);
             _Models = new ModelGateway(_Database, vault, settings, _Logging);
             TenantDefaultsService tenantDefaults = new TenantDefaultsService(_Database, prompts, vault, settings.Models, _Logging);
-            _Search = new SearchService(_Database, vault, settings, _Logging);
+            _Search = new SearchService(_Database, vault, settings, _Logging) { Models = _Models };
             _Fetch = new FetchService(settings, _Logging, _Database.CrawlCache);
             tenantDefaults.Search = _Search;
             _Push = new PushService(_Database, settings, _Logging);

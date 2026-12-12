@@ -1089,7 +1089,8 @@
       "Composition": "Composition",
       "PodcastScript": "Podcast script",
       "FeedbackAnalysis": "Feedback analysis",
-      "Embedding": "Embedding"
+      "Embedding": "Embedding",
+      "WebSearch": "Web search"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "Briefing Markdown",
         "PodcastScript": "Audio script",
         "FeedbackAnalysis": "Reason tagging and preferences",
-        "Embedding": "Vectors for dedupe and affinity"
+        "Embedding": "Vectors for dedupe and affinity",
+        "WebSearch": "Finding pages on the web"
       },
       "overridesTitle": "Topic overrides",
       "overridesIntro": "A topic can run a role on a different endpoint than the tenant default.",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} now serves {count, plural, one {# task} other {# tasks}}",
       "saveAll": "Save all changes ({count})",
       "savedAll": "{count, plural, one {# assignment saved} other {# assignments saved}}",
-      "savedSome": "Saved {saved} of {total} assignments. Try the rest again."
+      "savedSome": "Saved {saved} of {total} assignments. Try the rest again.",
+      "defaultSearch": "Default search providers",
+      "groupApis": "Model APIs",
+      "groupClis": "Agent CLIs",
+      "groupSearch": "Search APIs",
+      "testSearch": "Test web search",
+      "webSearchHelp": "A model API, an agent CLI, or a search API can do this. Feeds, Hacker News, and arXiv always run beside it, and topics that chose their own search providers keep them. Ollama and OpenAI-compatible endpoints have no web search. Applying one endpoint to all tasks leaves this row alone."
     },
     "calls": {
       "detailTitle": "Model call",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "This topic",
         "tenant": "Tenant default",
-        "fallback": "First available endpoint"
+        "fallback": "First available endpoint",
+        "search": "Search providers"
       },
       "change": "Change assignments on the Models page",
       "view": "View assignments on the Models page"
@@ -4439,6 +4448,10 @@
       "run": "Retrieve",
       "updated": "Cache updated",
       "status": "Cache status"
+    },
+    "role": {
+      "note": "{name} does the web searches now. SearXNG, Tavily, and You.com are used only where they are chosen for a topic or for that role.",
+      "change": "Change on the Models page"
     }
   },
   "runCharts": {

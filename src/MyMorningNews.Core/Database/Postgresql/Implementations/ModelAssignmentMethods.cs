@@ -64,7 +64,8 @@ namespace MyMorningNews.Core.Database.Postgresql.Implementations
                 (object?)obj.ReasoningEffort?.ToString(),
                 obj.Active,
                 DateTime.SpecifyKind(obj.CreatedUtc, DateTimeKind.Utc),
-                DateTime.SpecifyKind(obj.LastUpdateUtc, DateTimeKind.Utc)).ConfigureAwait(false);
+                DateTime.SpecifyKind(obj.LastUpdateUtc, DateTimeKind.Utc),
+                obj.SearchProviderId).ConfigureAwait(false);
             return obj;
         }
 
@@ -99,7 +100,8 @@ namespace MyMorningNews.Core.Database.Postgresql.Implementations
                 obj.ModelOverride,
                 (object?)obj.ReasoningEffort?.ToString(),
                 obj.Active,
-                DateTime.SpecifyKind(obj.LastUpdateUtc, DateTimeKind.Utc)).ConfigureAwait(false);
+                DateTime.SpecifyKind(obj.LastUpdateUtc, DateTimeKind.Utc),
+                obj.SearchProviderId).ConfigureAwait(false);
             if (affected < 1) throw new KeyNotFoundException("ModelAssignment " + obj.Id + " was not found.");
             return obj;
         }
@@ -171,12 +173,13 @@ namespace MyMorningNews.Core.Database.Postgresql.Implementations
             obj.TenantId = (reader.IsDBNull(1) ? String.Empty : reader.GetString(1));
             obj.Task = Enum.Parse<ModelTaskEnum>(reader.GetString(2));
             obj.TopicId = (reader.IsDBNull(3) ? null : reader.GetString(3));
-            obj.ModelEndpointId = (reader.IsDBNull(4) ? String.Empty : reader.GetString(4));
+            obj.ModelEndpointId = (reader.IsDBNull(4) ? null : reader.GetString(4));
             obj.ModelOverride = (reader.IsDBNull(5) ? null : reader.GetString(5));
             obj.ReasoningEffort = (reader.IsDBNull(6) ? null : Enum.Parse<ReasoningEffortEnum>(reader.GetString(6)));
             obj.Active = reader.GetBoolean(7);
             obj.CreatedUtc = DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc);
             obj.LastUpdateUtc = DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc);
+            obj.SearchProviderId = (reader.IsDBNull(10) ? null : reader.GetString(10));
             return obj;
         }
 

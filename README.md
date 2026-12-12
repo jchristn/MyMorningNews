@@ -328,10 +328,21 @@ with agentic search falls back to the fixed query plan when its model is a CLI. 
 JSON and do not provide embeddings. Set `MYMORNINGNEWS_MODELS_ALLOW_AGENT_CLIS=false` to turn them off; the hosted
 overlay does.
 
-A model served by Ollama or another OpenAI-compatible server can call tools but
-cannot search the web by itself; only OpenAI and xAI endpoints offer hosted web search. The bundled
-SearXNG works without a key, and Tavily and You.com work with an API key (Configuration, Search providers). Agentic
-search needs a model that supports tool calls.
+Web search is a role of its own on the same page (Configuration, Models, Assignments). Give it to:
+
+- a model API with its own web search: OpenAI, Anthropic, Gemini, or xAI;
+- an agent CLI: Claude Code, Codex, or Gemini CLI, which then may use its web search tool and nothing else;
+- a search API: SearXNG, Tavily, or You.com.
+
+Left unassigned, the default search providers do it: the bundled SearXNG works without a key, and Tavily and You.com
+need one (Configuration, Search providers). An assigned role replaces SearXNG, Tavily, and You.com; feeds, Hacker News,
+and arXiv run beside it either way. A topic can have its own assignment, and a topic that chose its own search providers
+keeps them. Workspaces on the server's shared model follow the default workspace's assignment, and people on their own
+keys search with their own model or the default providers, never with the server's key. Test web search runs a query
+through whatever is assigned. Models served by Ollama or another OpenAI-compatible server, and Mux, cannot search the web
+by themselves. A failed search is reported, not quietly sent to another provider. Each search is one model call in the
+call log (task WebSearch); providers also charge a fee per search, which the estimated cost does not include, so a Low
+reasoning effort is a good choice here. Agentic search needs a model that supports tool calls.
 
 SearXNG scrapes public engines, which block bursts with rate limits and CAPTCHAs. The server spaces SearXNG requests out
 across all runs (`search.searxngMaxConcurrent`, default 2 at once, and `search.searxngMinIntervalMs`, default 1500 ms

@@ -42,6 +42,31 @@ namespace MyMorningNews.Core.Search
         /// </summary>
         public DateTime? SinceUtc { get; set; } = null;
 
+        /// <summary>
+        /// Tenant the search is for, so a model-backed search is charged and recorded to it. Null uses the searcher's tenant.
+        /// </summary>
+        public string? TenantId { get; set; } = null;
+
+        /// <summary>
+        /// User the search is for; null when there is none.
+        /// </summary>
+        public string? UserId { get; set; } = null;
+
+        /// <summary>
+        /// Topic the search is for; null when there is none.
+        /// </summary>
+        public string? TopicId { get; set; } = null;
+
+        /// <summary>
+        /// Run the search belongs to; null when there is none.
+        /// </summary>
+        public string? RunId { get; set; } = null;
+
+        /// <summary>
+        /// Whether this is a test rather than research.
+        /// </summary>
+        public bool IsDryRun { get; set; } = false;
+
         private int _MaxResults = 10;
     }
 }

@@ -31,6 +31,11 @@ namespace MyMorningNews.Core.Services
         public int? StatusCode { get; set; } = null;
 
         /// <summary>
+        /// Number of web searches an agent CLI ran, for web search calls.
+        /// </summary>
+        public int WebSearchCount { get; set; } = 0;
+
+        /// <summary>
         /// Assistant message to append when continuing the conversation.
         /// </summary>
         public ChatMessage AssistantMessage { get; set; } = ChatMessage.Assistant(String.Empty);

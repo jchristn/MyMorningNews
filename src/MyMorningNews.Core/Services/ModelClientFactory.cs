@@ -21,6 +21,14 @@ namespace MyMorningNews.Core.Services
         /// </summary>
         public string DefaultOllamaEndpoint { get; set; } = "http://host.docker.internal:11434";
 
+        /// <summary>
+        /// Shared HTTP client, with the server's egress rules and redirects off, for provider calls PolyPrompt does not cover.
+        /// </summary>
+        public HttpClient Http
+        {
+            get { return _Http; }
+        }
+
         #endregion
 
         #region Private-Members

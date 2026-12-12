@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { CopyCheck, Plus, RotateCcw, Save, Trash2, TriangleAlert } from 'lucide-react';
+import { CopyCheck, FlaskConical, Plus, RotateCcw, Save, Trash2, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../../context/AppContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -11,49 +11,64 @@ import ErrorState from '../../components/ErrorState.jsx';
 import FormField from '../../components/FormField.jsx';
 import LoadingState from '../../components/LoadingState.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
+import { WEB_SEARCH, assignmentBody, assignmentTarget, canServe, isSearchProviderId, roleChoices } from '../../utils/taskRoles.js';
+import { TestModal } from '../search/TestModal.jsx';
 import { endpointName } from './useModelEndpoints.js';
+import useSearchProviders from './useSearchProviders.js';
 
 function draftFrom(assignment) {
   return {
-    modelEndpointId: assignment ? assignment.modelEndpointId : '',
+    target: assignmentTarget(assignment),
     modelOverride: assignment && assignment.modelOverride ? assignment.modelOverride : '',
     reasoningEffort: assignment && assignment.reasoningEffort ? assignment.reasoningEffort : ''
   };
 }
 
 function sameDraft(a, b) {
-  return a.modelEndpointId === b.modelEndpointId && a.modelOverride.trim() === b.modelOverride.trim() && a.reasoningEffort === b.reasoningEffort;
+  return a.target === b.target && a.modelOverride.trim() === b.modelOverride.trim() && a.reasoningEffort === b.reasoningEffort;
 }
 
-export function eligibleEndpoints(endpoints, task) {
-  return endpoints.filter((e) => (task === 'Embedding' ? e.supportsEmbeddings : e.supportsChat));
-}
-
-function EndpointSelect({ id, task, endpoints, value, onChange, disabled, label }) {
+// Choose what serves a role: model APIs, agent CLIs, and for web search also search APIs or nothing (the defaults).
+function TargetSelect({ id, task, endpoints, searchProviders, value, onChange, disabled, label, allowDefault }) {
   const { t } = useTranslation();
-  const options = eligibleEndpoints(endpoints, task);
+  const groups = roleChoices(task, endpoints, searchProviders);
+  // What is assigned stays visible even when it could no longer be chosen (a provider that was turned off).
+  const listed = groups.some((g) => g.items.some((item) => item.id === value));
+  const current = value && !listed ? endpointName([...endpoints, ...searchProviders], value) : null;
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled} aria-label={label}>
-      {!value ? <option value="">{t('models.assignments.pickEndpoint')}</option> : null}
-      {options.map((e) => (
-        <option key={e.id} value={e.id}>
-          {e.name + (e.active ? '' : ' (' + t('common.inactive') + ')')}
-        </option>
+      {allowDefault ? <option value="">{t('models.assignments.defaultSearch')}</option> : null}
+      {!allowDefault && !value ? <option value="">{t('models.assignments.pickEndpoint')}</option> : null}
+      {current ? <option value={value}>{current}</option> : null}
+      {groups.map((g) => (
+        <optgroup key={g.key} label={t('models.assignments.' + g.key)}>
+          {g.items.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.name + (e.active ? '' : ' (' + t('common.inactive') + ')')}
+            </option>
+          ))}
+        </optgroup>
       ))}
-      {value && !options.some((e) => e.id === value) ? <option value={value}>{endpointName(endpoints, value)}</option> : null}
     </select>
   );
 }
 
-EndpointSelect.propTypes = {
+TargetSelect.propTypes = {
   id: PropTypes.string,
   task: PropTypes.string.isRequired,
   endpoints: PropTypes.array.isRequired,
+  searchProviders: PropTypes.array.isRequired,
   value: PropTypes.string.isRequired,
   onChange: PropTypes.func.isRequired,
   disabled: PropTypes.bool,
-  label: PropTypes.string.isRequired
+  label: PropTypes.string.isRequired,
+  allowDefault: PropTypes.bool
 };
+
+// Web search takes a model name and effort only when a model serves it.
+function takesModel(task, target) {
+  return task !== WEB_SEARCH || Boolean(target && !isSearchProviderId(target));
+}
 
 function EffortSelect({ id, value, onChange, disabled, label }) {
   const { t } = useTranslation();
@@ -71,12 +86,13 @@ function EffortSelect({ id, value, onChange, disabled, label }) {
 
 EffortSelect.propTypes = { id: PropTypes.string, value: PropTypes.string.isRequired, onChange: PropTypes.func.isRequired, disabled: PropTypes.bool, label: PropTypes.string.isRequired };
 
-const EMPTY_OVERRIDE = { task: 'Synthesis', topicId: '', modelEndpointId: '', modelOverride: '', reasoningEffort: '' };
+const EMPTY_OVERRIDE = { task: 'Synthesis', topicId: '', target: '', modelOverride: '', reasoningEffort: '' };
 
-// The tasks one endpoint can serve: every chat task when it supports chat, and Embedding when it supports embeddings.
+// The tasks one endpoint can take over together: every chat task when it supports chat, and Embedding when it supports
+// embeddings. Web search is chosen on its own, since it may belong to a search provider and costs extra on a model.
 export function tasksForEndpoint(endpoint) {
   if (!endpoint) return [];
-  return MODEL_TASKS.filter((task) => (task === 'Embedding' ? endpoint.supportsEmbeddings : endpoint.supportsChat));
+  return MODEL_TASKS.filter((task) => task !== WEB_SEARCH && canServe(endpoint, task));
 }
 
 // The assignment bodies that move every task an endpoint can serve onto it. Each task keeps its reasoning effort;
@@ -124,6 +140,8 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
   const [bulkEndpointId, setBulkEndpointId] = useState('');
   const [bulkConfirm, setBulkConfirm] = useState(false);
   const [savingAll, setSavingAll] = useState(false);
+  const [testingSearch, setTestingSearch] = useState(false);
+  const searchProviders = useSearchProviders();
 
   useEffect(() => {
     let live = true;
@@ -166,12 +184,18 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
     setDrafts((d) => ({ ...d, [task]: { ...d[task], ...patch } }));
   }
 
+  // Clearing the web search role removes its assignment, which hands it back to the default search providers.
+  async function saveDraft(task, draft) {
+    if (draft.target) await apiClient.upsertModelAssignment(assignmentBody(task, draft));
+    else if (defaults[task]) await apiClient.deleteModelAssignment(defaults[task].id);
+  }
+
   async function saveRow(task) {
     const draft = drafts[task];
     setSaving(task);
     setRowErrors((e) => ({ ...e, [task]: null }));
     try {
-      await apiClient.upsertModelAssignment({ task, modelEndpointId: draft.modelEndpointId, modelOverride: draft.modelOverride.trim() || null, reasoningEffort: draft.reasoningEffort || null });
+      await saveDraft(task, draft);
       addNotification(t('models.assignments.saved', { role: t('enums.task.' + task) }), 'success');
       await load();
     } catch (err) {
@@ -188,7 +212,7 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
     for (const task of tasks) {
       const draft = drafts[task];
       try {
-        await apiClient.upsertModelAssignment({ task, modelEndpointId: draft.modelEndpointId, modelOverride: draft.modelOverride.trim() || null, reasoningEffort: draft.reasoningEffort || null });
+        await saveDraft(task, draft);
         setRowErrors((e) => ({ ...e, [task]: null }));
       } catch (err) {
         failed++;
@@ -223,13 +247,7 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
     setAddingOverride(true);
     setOverrideError(null);
     try {
-      await apiClient.upsertModelAssignment({
-        task: override.task,
-        topicId: override.topicId,
-        modelEndpointId: override.modelEndpointId,
-        modelOverride: override.modelOverride.trim() || null,
-        reasoningEffort: override.reasoningEffort || null
-      });
+      await apiClient.upsertModelAssignment(assignmentBody(override.task, override, override.topicId));
       addNotification(t('models.assignments.overrideAdded'), 'success');
       setOverride(EMPTY_OVERRIDE);
       await load();
@@ -243,7 +261,7 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
   if (error && !assignments) return <ErrorState error={error} onRetry={load} />;
   if (!assignments) return <LoadingState />;
 
-  const dirtyTasks = MODEL_TASKS.filter((task) => drafts[task] && drafts[task].modelEndpointId && !sameDraft(drafts[task], draftFrom(defaults[task])));
+  const dirtyTasks = MODEL_TASKS.filter((task) => drafts[task] && (drafts[task].target || task === WEB_SEARCH) && !sameDraft(drafts[task], draftFrom(defaults[task])));
   const bulkEndpoint = endpoints.find((e) => e.id === bulkEndpointId) || null;
   const bulkCandidates = endpoints.filter((e) => e.supportsChat || e.supportsEmbeddings);
 
@@ -294,7 +312,7 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
               const draft = drafts[task] || draftFrom(null);
               const original = draftFrom(defaults[task]);
               const dirty = !sameDraft(draft, original);
-              const endpoint = endpoints.find((e) => e.id === draft.modelEndpointId);
+              const endpoint = endpoints.find((e) => e.id === draft.target);
               const roleLabel = t('enums.task.' + task);
               return (
                 <tr key={task} data-testid={'assignment-' + task}>
@@ -302,29 +320,43 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
                     <span className="assign-role">
                       <strong>{roleLabel}</strong>
                       <span className="muted small">{t('models.assignments.uses.' + task)}</span>
-                      {toolWarning(task, draft.modelEndpointId) ? (
+                      {toolWarning(task, draft.target) ? (
                         <StatusBadge tone="warning" title={t('models.assignments.noToolsHelp')}>
                           <TriangleAlert size={12} aria-hidden="true" /> {t('models.assignments.noTools')}
                         </StatusBadge>
                       ) : null}
+                      {task === WEB_SEARCH ? <span className="muted small">{t('models.assignments.webSearchHelp')}</span> : null}
                       {rowErrors[task] ? <ErrorState error={rowErrors[task]} inline onDismiss={() => setRowErrors((e) => ({ ...e, [task]: null }))} /> : null}
                     </span>
                   </td>
                   <td>
-                    <EndpointSelect task={task} endpoints={endpoints} value={draft.modelEndpointId} onChange={(v) => update(task, { modelEndpointId: v })} disabled={!canWrite} label={t('models.assignments.endpointFor', { role: roleLabel })} />
-                  </td>
-                  <td>
-                    <input
-                      className="mono"
-                      value={draft.modelOverride}
-                      onChange={(e) => update(task, { modelOverride: e.target.value })}
-                      placeholder={endpoint ? (task === 'Embedding' ? endpoint.embeddingModel : endpoint.model) || '' : ''}
+                    <TargetSelect
+                      task={task}
+                      endpoints={endpoints}
+                      searchProviders={searchProviders}
+                      value={draft.target}
+                      onChange={(v) => update(task, takesModel(task, v) ? { target: v } : { target: v, modelOverride: '', reasoningEffort: '' })}
                       disabled={!canWrite}
-                      aria-label={t('models.assignments.modelOverrideFor', { role: roleLabel })}
+                      label={t('models.assignments.endpointFor', { role: roleLabel })}
+                      allowDefault={task === WEB_SEARCH}
                     />
                   </td>
                   <td>
-                    {task === 'Embedding' ? (
+                    {takesModel(task, draft.target) ? (
+                      <input
+                        className="mono"
+                        value={draft.modelOverride}
+                        onChange={(e) => update(task, { modelOverride: e.target.value })}
+                        placeholder={endpoint ? (task === 'Embedding' ? endpoint.embeddingModel : endpoint.model) || '' : ''}
+                        disabled={!canWrite}
+                        aria-label={t('models.assignments.modelOverrideFor', { role: roleLabel })}
+                      />
+                    ) : (
+                      <span className="muted">{t('models.assignments.notApplicable')}</span>
+                    )}
+                  </td>
+                  <td>
+                    {task === 'Embedding' || !takesModel(task, draft.target) ? (
                       <span className="muted">{t('models.assignments.notApplicable')}</span>
                     ) : (
                       <EffortSelect value={draft.reasoningEffort} onChange={(v) => update(task, { reasoningEffort: v })} disabled={!canWrite} label={t('models.assignments.effortFor', { role: roleLabel })} />
@@ -333,7 +365,12 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
                   <td className="align-right">
                     {canWrite ? (
                       <span className="row-actions">
-                        <button type="button" className="button primary small" onClick={() => saveRow(task)} disabled={!dirty || !draft.modelEndpointId || saving === task}>
+                        {task === WEB_SEARCH ? (
+                          <button type="button" className="button secondary small" onClick={() => setTestingSearch(true)} disabled={dirty}>
+                            <FlaskConical size={14} aria-hidden="true" /> {t('models.assignments.testSearch')}
+                          </button>
+                        ) : null}
+                        <button type="button" className="button primary small" onClick={() => saveRow(task)} disabled={!dirty || (!draft.target && task !== WEB_SEARCH) || saving === task}>
                           <Save size={14} aria-hidden="true" /> {saving === task ? t('common.saving') : t('common.save')}
                         </button>
                         <button type="button" className="icon-button" onClick={() => update(task, original)} disabled={!dirty} aria-label={t('models.assignments.undo')} title={t('models.assignments.undo')}>
@@ -383,7 +420,7 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
                     )}
                   </td>
                   <td>{t('enums.task.' + a.task)}</td>
-                  <td>{endpointName(endpoints, a.modelEndpointId)}</td>
+                  <td>{endpointName([...endpoints, ...searchProviders], assignmentTarget(a))}</td>
                   <td className="mono">{a.modelOverride || ''}</td>
                   <td>{a.reasoningEffort ? t('enums.reasoningEffort.' + a.reasoningEffort) : ''}</td>
                   <td className="align-right">
@@ -409,7 +446,7 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
               <TopicSelect id="ovr-topic" topics={topics} value={override.topicId} onChange={(v) => setOverride({ ...override, topicId: v })} />
             </FormField>
             <FormField id="ovr-task" label={t('models.assignments.role')}>
-              <select id="ovr-task" value={override.task} onChange={(e) => setOverride({ ...override, task: e.target.value, modelEndpointId: '' })}>
+              <select id="ovr-task" value={override.task} onChange={(e) => setOverride({ ...override, task: e.target.value, target: '', modelOverride: '', reasoningEffort: '' })}>
                 {MODEL_TASKS.map((task) => (
                   <option key={task} value={task}>
                     {t('enums.task.' + task)}
@@ -418,25 +455,41 @@ export default function AssignmentsTab({ endpoints, canWrite, initialTopicId }) 
               </select>
             </FormField>
             <FormField id="ovr-endpoint" label={t('models.assignments.endpoint')}>
-              <EndpointSelect id="ovr-endpoint" task={override.task} endpoints={endpoints} value={override.modelEndpointId} onChange={(v) => setOverride({ ...override, modelEndpointId: v })} label={t('models.assignments.endpoint')} />
+              <TargetSelect
+                id="ovr-endpoint"
+                task={override.task}
+                endpoints={endpoints}
+                searchProviders={searchProviders}
+                value={override.target}
+                onChange={(v) => setOverride({ ...override, target: v })}
+                label={t('models.assignments.endpoint')}
+              />
             </FormField>
-            <FormField id="ovr-model" label={t('models.assignments.modelOverride')}>
-              <input id="ovr-model" className="mono" value={override.modelOverride} onChange={(e) => setOverride({ ...override, modelOverride: e.target.value })} autoComplete="off" />
-            </FormField>
-            {override.task !== 'Embedding' ? (
+            {isSearchProviderId(override.target) ? null : (
+              <FormField id="ovr-model" label={t('models.assignments.modelOverride')}>
+                <input id="ovr-model" className="mono" value={override.modelOverride} onChange={(e) => setOverride({ ...override, modelOverride: e.target.value })} autoComplete="off" />
+              </FormField>
+            )}
+            {override.task !== 'Embedding' && !isSearchProviderId(override.target) ? (
               <FormField id="ovr-effort" label={t('models.assignments.reasoningEffort')}>
                 <EffortSelect id="ovr-effort" value={override.reasoningEffort} onChange={(v) => setOverride({ ...override, reasoningEffort: v })} label={t('models.assignments.reasoningEffort')} />
               </FormField>
             ) : null}
           </div>
           <div className="form-actions">
-            <button type="button" className="button secondary" onClick={addOverride} disabled={addingOverride || !override.topicId || !override.modelEndpointId}>
+            <button type="button" className="button secondary" onClick={addOverride} disabled={addingOverride || !override.topicId || !override.target}>
               <Plus size={14} aria-hidden="true" /> {addingOverride ? t('common.working') : t('models.assignments.addOverride')}
             </button>
           </div>
         </fieldset>
       ) : null}
 
+      <TestModal
+        open={testingSearch}
+        title={t('models.assignments.testSearch')}
+        run={(b) => apiClient.testWebSearch(b)}
+        onClose={() => setTestingSearch(false)}
+      />
       <ConfirmModal
         open={bulkConfirm && Boolean(bulkEndpoint)}
         title={t('models.assignments.bulkTitle')}

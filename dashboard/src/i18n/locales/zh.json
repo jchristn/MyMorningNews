@@ -1089,7 +1089,8 @@
       "Composition": "撰写",
       "PodcastScript": "播客脚本",
       "FeedbackAnalysis": "反馈分析",
-      "Embedding": "嵌入"
+      "Embedding": "嵌入",
+      "WebSearch": "网页搜索"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "简报 Markdown",
         "PodcastScript": "音频脚本",
         "FeedbackAnalysis": "原因标记和偏好",
-        "Embedding": "用于去重和关联度的向量"
+        "Embedding": "用于去重和关联度的向量",
+        "WebSearch": "在网上查找页面"
       },
       "overridesTitle": "主题覆盖",
       "overridesIntro": "主题可以在与租户默认值不同的端点上运行某个角色。",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} 现在处理{count, plural, other { # 个任务}}",
       "saveAll": "保存所有更改（{count}）",
       "savedAll": "{count, plural, other {已保存 # 项分配}}",
-      "savedSome": "已保存 {saved}/{total} 项分配。请重试其余项。"
+      "savedSome": "已保存 {saved}/{total} 项分配。请重试其余项。",
+      "defaultSearch": "默认搜索提供商",
+      "groupApis": "模型 API",
+      "groupClis": "代理 CLI",
+      "groupSearch": "搜索 API",
+      "testSearch": "测试网页搜索",
+      "webSearchHelp": "可以由模型 API、代理 CLI 或搜索 API 来完成。订阅源、Hacker News 和 arXiv 始终会同时运行，已自行选择搜索提供商的主题会保留其选择。Ollama 和兼容 OpenAI 的端点没有网页搜索功能。将一个端点应用到所有任务时，不会更改此行。"
     },
     "calls": {
       "detailTitle": "模型调用",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "此主题",
         "tenant": "租户默认值",
-        "fallback": "第一个可用端点"
+        "fallback": "第一个可用端点",
+        "search": "搜索提供商"
       },
       "change": "在“模型”页面更改分配",
       "view": "在“模型”页面查看分配"
@@ -4439,6 +4448,10 @@
       "run": "获取",
       "updated": "缓存已更新",
       "status": "缓存状态"
+    },
+    "role": {
+      "note": "网页搜索现在由 {name} 执行。只有在为某个主题或该角色选择了 SearXNG、Tavily 和 You.com 时才会使用它们。",
+      "change": "在模型页面更改"
     }
   },
   "runCharts": {

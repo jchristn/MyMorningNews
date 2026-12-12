@@ -1345,6 +1345,8 @@ export interface ModelEndpoint extends Record_ {
     lastValidationSucceeded: boolean | null;
     /** How the endpoint signs in. Null means the provider's usual method: an API key for hosted APIs, none for Ollama and OpenAI-compatible servers without a key, and the server's own sign-in for agent CLIs. */
     authMethod?: ModelAuthMethod | null;
+    /** Read only. Whether the endpoint can serve the `WebSearch` role with its provider's own web search. */
+    supportsWebSearch: boolean;
 }
 
 export interface ModelValidation {
@@ -1372,7 +1374,10 @@ export interface ModelTestResult {
 export interface ModelAssignment extends Record_ {
     task: string;
     topicId: string | null;
-    modelEndpointId: string;
+    /** Null only when the `WebSearch` role names a search provider. */
+    modelEndpointId: string | null;
+    /** Search provider that serves the `WebSearch` role; null when a model endpoint does. */
+    searchProviderId: string | null;
     modelOverride: string | null;
     reasoningEffort: string | null;
 }
@@ -2489,7 +2494,7 @@ export declare class ModelEndpointsResource extends CrudResource<ModelEndpoint, 
 
 export declare class ModelAssignmentsResource extends ResourceGroup {
     list(options?: ListOptions): Promise<EnumerationResult<ModelAssignment>>;
-    upsert(body: { task: string; modelEndpointId: string; topicId?: string; modelOverride?: string; reasoningEffort?: string }): Promise<ModelAssignment>;
+    upsert(body: { task: string; modelEndpointId?: string; searchProviderId?: string; topicId?: string; modelOverride?: string; reasoningEffort?: string }): Promise<ModelAssignment>;
     remove(id: string): Promise<null>;
 }
 
@@ -2507,6 +2512,8 @@ export interface SearchProviderUpsertRequest {
 
 export declare class SearchProvidersResource extends CrudResource<SearchProvider, SearchProvider, SearchProviderUpsertRequest> {
     test(id: string, body?: { query?: string; feedUrls?: string[]; maxResults?: number }): Promise<any>;
+    /** Run a test query through whatever serves the `WebSearch` role. */
+    testWebSearch(body?: { query?: string; maxResults?: number }): Promise<any>;
     fetchTest(url: string, forceRefresh?: boolean): Promise<any>;
 }
 

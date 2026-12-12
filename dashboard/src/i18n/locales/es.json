@@ -1089,7 +1089,8 @@
       "Composition": "Redacción",
       "PodcastScript": "Guion de podcast",
       "FeedbackAnalysis": "Análisis de comentarios",
-      "Embedding": "Embedding"
+      "Embedding": "Embedding",
+      "WebSearch": "Búsqueda web"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "Markdown del resumen informativo",
         "PodcastScript": "Guion de audio",
         "FeedbackAnalysis": "Etiquetado de motivos y preferencias",
-        "Embedding": "Vectores para quitar duplicados y medir afinidad"
+        "Embedding": "Vectores para quitar duplicados y medir afinidad",
+        "WebSearch": "Encontrar páginas en la web"
       },
       "overridesTitle": "Reemplazos por tema",
       "overridesIntro": "Un tema puede ejecutar un rol en un endpoint distinto del predeterminado del inquilino.",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} ahora atiende {count, plural, one {# tarea} other {# tareas}}",
       "saveAll": "Guardar todos los cambios ({count})",
       "savedAll": "{count, plural, one {# asignación guardada} other {# asignaciones guardadas}}",
-      "savedSome": "Se guardaron {saved} de {total} asignaciones. Vuelve a intentar las demás."
+      "savedSome": "Se guardaron {saved} de {total} asignaciones. Vuelve a intentar las demás.",
+      "defaultSearch": "Proveedores de búsqueda predeterminados",
+      "groupApis": "API de modelos",
+      "groupClis": "CLI de agentes",
+      "groupSearch": "API de búsqueda",
+      "testSearch": "Probar la búsqueda web",
+      "webSearchHelp": "Puede hacerlo una API de modelo, una CLI de agente o una API de búsqueda. Los feeds, Hacker News y arXiv siempre se consultan además, y los temas que eligieron sus propios proveedores de búsqueda los conservan. Los endpoints de Ollama y los compatibles con OpenAI no tienen búsqueda web. Aplicar un endpoint a todas las tareas no cambia esta fila."
     },
     "calls": {
       "detailTitle": "Llamada a modelo",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "Este tema",
         "tenant": "Predeterminado del inquilino",
-        "fallback": "Primer endpoint disponible"
+        "fallback": "Primer endpoint disponible",
+        "search": "Proveedores de búsqueda"
       },
       "change": "Cambiar asignaciones en la página Modelos",
       "view": "Ver asignaciones en la página Modelos"
@@ -4439,6 +4448,10 @@
       "run": "Obtener",
       "updated": "Caché actualizada",
       "status": "Estado de la caché"
+    },
+    "role": {
+      "note": "{name} realiza ahora las búsquedas web. SearXNG, Tavily y You.com solo se usan donde se eligieron para un tema o para esa función.",
+      "change": "Cambiar en la página Modelos"
     }
   },
   "runCharts": {

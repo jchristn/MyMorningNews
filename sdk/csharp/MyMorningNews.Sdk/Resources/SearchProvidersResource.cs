@@ -104,6 +104,18 @@ namespace MyMorningNews.Sdk.Resources
         }
 
         /// <summary>
+        /// Run a test query through whatever serves the WebSearch role: the assigned model endpoint or search provider, or the default web search provider when none is assigned.
+        /// </summary>
+        /// <param name="request">Optional query, or null.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>The SearchOutcome.</returns>
+        /// <exception cref="MyMorningNewsException">The server returned an error.</exception>
+        public Task<SearchOutcome> TestWebSearchAsync(SearchTestRequest? request = null, CancellationToken token = default)
+        {
+            return Client.SendAsync<SearchOutcome>(HttpMethod.Post, "/v1.0/api/web-search/test", null, request, token);
+        }
+
+        /// <summary>
         /// Fetch a page as the research pipeline would.
         /// </summary>
         /// <param name="request">Request body.</param>

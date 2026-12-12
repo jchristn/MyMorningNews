@@ -5,7 +5,7 @@ namespace MyMorningNews.Core.Requests
     using MyMorningNews.Core.Enums;
 
     /// <summary>
-    /// Assign a task role to a model endpoint.
+    /// Assign a task role to a model endpoint, or the WebSearch role to a model endpoint or a search provider.
     /// </summary>
     public class ModelAssignmentUpsertRequest
     {
@@ -20,9 +20,14 @@ namespace MyMorningNews.Core.Requests
         public string? TopicId { get; set; } = null;
 
         /// <summary>
-        /// Model endpoint.
+        /// Model endpoint. Required unless searchProviderId is given.
         /// </summary>
-        public string ModelEndpointId { get; set; } = String.Empty;
+        public string? ModelEndpointId { get; set; } = null;
+
+        /// <summary>
+        /// Search provider, for the WebSearch role only. Give this or modelEndpointId, not both.
+        /// </summary>
+        public string? SearchProviderId { get; set; } = null;
 
         /// <summary>
         /// Model name override.

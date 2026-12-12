@@ -152,6 +152,11 @@ namespace MyMorningNews.Sdk.Models
         public ModelAuthMethodEnum? AuthMethod { get; set; } = null;
 
         /// <summary>
+        /// Whether this endpoint can serve the WebSearch role with its provider's own web search. Read only; set by the server from the provider.
+        /// </summary>
+        public bool SupportsWebSearch { get; set; }
+
+        /// <summary>
         /// Instantiate.
         /// </summary>
         public ModelEndpoint()

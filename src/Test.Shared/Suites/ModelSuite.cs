@@ -155,7 +155,8 @@ namespace Test.Shared.Suites
             ModelEndpoint ollama = endpoints.Objects.First(e => e.Provider == ModelProviderEnum.Ollama);
             Assert.True(ollama.SupportsEmbeddings && !ollama.SupportsChat && ollama.EmbeddingModel == "all-minilm" && ollama.EmbeddingDimensions == 384, "embedding endpoint");
             EnumerationResult<ModelAssignment> assignments = (await ta.Client.GetAsync("/v1.0/api/model-assignments?pageSize=1000", token).ConfigureAwait(false)).Expect(200, "assignments").Json<EnumerationResult<ModelAssignment>>();
-            Assert.Equal(Enum.GetValues<ModelTaskEnum>().Length, assignments.Objects.Count, "one assignment per role");
+            Assert.Equal(Enum.GetValues<ModelTaskEnum>().Length - 1, assignments.Objects.Count, "one assignment per role, except web search");
+            Assert.True(assignments.Objects.All(a => a.Task != ModelTaskEnum.WebSearch), "web search starts with the search providers");
             Assert.True(assignments.Objects.Single(a => a.Task == ModelTaskEnum.Embedding).ModelEndpointId == ollama.Id, "embedding on Ollama");
             Assert.True(assignments.Objects.Single(a => a.Task == ModelTaskEnum.Synthesis).ReasoningEffort == ReasoningEffortEnum.High, "synthesis effort high");
             EnumerationResult<PromptTemplate> prompts = (await ta.Client.GetAsync("/v1.0/api/prompts?pageSize=100", token).ConfigureAwait(false)).Expect(200, "prompts").Json<EnumerationResult<PromptTemplate>>();

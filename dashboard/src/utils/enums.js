@@ -27,7 +27,7 @@ export const SECRET_AUTH_METHODS = ['ApiKey', 'AccessToken', 'AuthFile'];
 // The vault kind each secret method stores its secret as (ModelCredentials.KindFor on the server).
 export const VAULT_KIND_FOR_METHOD = { ApiKey: 'ApiKey', AccessToken: 'BearerToken', AuthFile: 'SignInFile' };
 
-export const MODEL_TASKS = ['Refinement', 'QueryPlanning', 'Extraction', 'Scoring', 'Synthesis', 'Prediction', 'Suggestion', 'Composition', 'PodcastScript', 'FeedbackAnalysis', 'Embedding'];
+export const MODEL_TASKS = ['Refinement', 'QueryPlanning', 'Extraction', 'Scoring', 'Synthesis', 'Prediction', 'Suggestion', 'Composition', 'PodcastScript', 'FeedbackAnalysis', 'Embedding', 'WebSearch'];
 
 // Roles whose results are parsed as structured output; a model without tool support falls back to JSON prompting.
 export const STRUCTURED_TASKS = ['Refinement', 'QueryPlanning', 'Extraction', 'Scoring', 'Synthesis', 'Prediction', 'Suggestion', 'FeedbackAnalysis'];

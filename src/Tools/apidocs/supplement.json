@@ -2225,6 +2225,15 @@
         "404": "NotFound"
       }
     },
+    "POST /v1.0/api/web-search/test": {
+      "response": "SearchOutcome",
+      "status": {
+        "200": "OK",
+        "400": "BadRequest, TenantRequired",
+        "403": "Forbidden",
+        "409": "Conflict"
+      }
+    },
     "GET /v1.0/api/topics/{id}/search-providers": {
       "response": "EnumerationResult<SearchProvider>",
       "status": {

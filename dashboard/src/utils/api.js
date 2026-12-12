@@ -1225,6 +1225,10 @@ export class ApiClient {
   testSearchProvider(id, body) {
     return this._request('POST', '/v1.0/api/search-providers/' + enc(id) + '/test', { body: body || {} });
   }
+  // Search with whatever serves the web search role; nothing about a provider or endpoint is named.
+  testWebSearch(body) {
+    return this._request('POST', '/v1.0/api/web-search/test', { body: body || {} });
+  }
   listTopicSearchProviders(topicId, query) {
     return this._request('GET', '/v1.0/api/topics/' + enc(topicId) + '/search-providers', { query });
   }

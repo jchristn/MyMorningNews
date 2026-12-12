@@ -2,6 +2,7 @@ namespace MyMorningNews.Core.Services
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using MyMorningNews.Core.Database;
@@ -196,7 +197,8 @@ namespace MyMorningNews.Core.Services
                 SupportsEmbeddings = true
             }, token).ConfigureAwait(false);
 
-            foreach (ModelTaskEnum task in Enum.GetValues<ModelTaskEnum>())
+            // The web search role stays unassigned: the default search providers serve it until an administrator picks something.
+            foreach (ModelTaskEnum task in Enum.GetValues<ModelTaskEnum>().Where(t => t != ModelTaskEnum.WebSearch))
             {
                 bool embedding = task == ModelTaskEnum.Embedding;
                 await _Database.ModelAssignments.CreateAsync(new ModelAssignment

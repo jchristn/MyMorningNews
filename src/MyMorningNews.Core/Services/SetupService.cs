@@ -28,7 +28,7 @@ namespace MyMorningNews.Core.Services
         /// <summary>
         /// Chat tasks a workspace needs a working endpoint for.
         /// </summary>
-        public static readonly IReadOnlyList<ModelTaskEnum> ChatTasks = Enum.GetValues<ModelTaskEnum>().Where(t => t != ModelTaskEnum.Embedding).ToList();
+        public static readonly IReadOnlyList<ModelTaskEnum> ChatTasks = Enum.GetValues<ModelTaskEnum>().Where(t => t != ModelTaskEnum.Embedding && t != ModelTaskEnum.WebSearch).ToList();
 
         /// <summary>
         /// Minimum time between automatic retries of a failed platform key or SearXNG check, in seconds. Default 120,
@@ -612,12 +612,13 @@ namespace MyMorningNews.Core.Services
         {
             SetupCheck check = new SetupCheck { Key = "search", Kind = SetupCheckKindEnum.Search, Required = true };
             await _Search.EnsureDefaultsAsync(tenantId, token).ConfigureAwait(false);
-            List<SearchProvider> providers = (await _Database.SearchProviders.EnumerateAsync(new SearchProviderFilter { TenantId = tenantId, PageSize = 100 }, token).ConfigureAwait(false))
-                .Objects.Where(p => p.Active && p.IsDefault && IsWebSearch(p.Kind)).ToList();
+            List<SearchProvider> providers = (await _Search.SearchersAsync(tenantId, null, null, token).ConfigureAwait(false)).Where(p => SearchService.IsWebSearch(p.Kind)).ToList();
+            HostedSearchProvider? hosted = providers.OfType<HostedSearchProvider>().FirstOrDefault();
+            if (hosted != null) return await HostedSearchCheckAsync(check, hosted, tenantId, live, token).ConfigureAwait(false);
             if (providers.Count == 0)
             {
                 check.State = SetupCheckStateEnum.Missing;
-                check.Message = "No web search provider is turned on. Turn on SearXNG, or add Tavily or You.com, under Search providers.";
+                check.Message = "No web search provider is turned on. Turn on SearXNG, or add Tavily or You.com, under Search providers, or assign web search to a model on the Models page.";
                 return check;
             }
 
@@ -666,6 +667,28 @@ namespace MyMorningNews.Core.Services
             check.VerifiedUtc = first.LastTestedUtc;
             check.State = failures.Count > 0 ? SetupCheckStateEnum.Failed : SetupCheckStateEnum.Unverified;
             check.Message = failures.Count > 0 ? String.Join(" ", failures) : null;
+            return check;
+        }
+
+        private async Task<SetupCheck> HostedSearchCheckAsync(SetupCheck check, HostedSearchProvider hosted, string tenantId, bool live, CancellationToken token)
+        {
+            ModelEndpoint e = hosted.Model.Endpoint;
+            check.ResourceId = e.Id;
+            check.ResourceName = e.Name;
+            check.Provider = e.Provider.ToString();
+            check.VerifiedUtc = e.LastValidatedUtc;
+            check.HasApiKey = !String.IsNullOrEmpty(e.CredentialId);
+            if (live)
+            {
+                SearchOutcome outcome = await _Search.SearchAsync(hosted, new ResearchSearchRequest { Query = "weather forecast", MaxResults = 3, TenantId = tenantId, IsDryRun = true }, token).ConfigureAwait(false);
+                check.VerifiedUtc = DateTime.UtcNow;
+                check.State = outcome.Success ? SetupCheckStateEnum.Ready : SetupCheckStateEnum.Failed;
+                check.Message = outcome.Success ? null : e.Name + ": " + (outcome.Error ?? "the test search failed.");
+                return check;
+            }
+
+            check.State = e.LastValidationSucceeded == true ? SetupCheckStateEnum.Ready : e.LastValidationSucceeded == false ? SetupCheckStateEnum.Failed : SetupCheckStateEnum.Unverified;
+            check.Message = e.LastValidationSucceeded == false ? e.Name + ": the last check of this model failed." : null;
             return check;
         }
 
@@ -835,14 +858,6 @@ namespace MyMorningNews.Core.Services
         private static bool IsPlatform(ModelEndpoint endpoint)
         {
             return String.Equals(endpoint.CredentialId, VaultService.PlatformAnthropicCredentialId, StringComparison.Ordinal);
-        }
-
-        private static bool IsWebSearch(SearchProviderKindEnum kind)
-        {
-            return kind == SearchProviderKindEnum.Searxng
-                || kind == SearchProviderKindEnum.Tavily
-                || kind == SearchProviderKindEnum.YouCom
-                || kind == SearchProviderKindEnum.HostedModelWebSearch;
         }
 
         private SetupProviderOption Option(ModelProviderEnum provider, SetupProviderGroupEnum group, bool globalAdmin, bool recommended, string? defaultModel, bool needsBaseUrl, string? defaultBaseUrl)

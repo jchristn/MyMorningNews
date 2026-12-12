@@ -5,7 +5,8 @@ namespace MyMorningNews.Core.Models
     using MyMorningNews.Core.Helpers;
 
     /// <summary>
-    /// Assignment of a pipeline task role to a model endpoint, tenant-wide or for one topic.
+    /// Assignment of a pipeline task role, tenant-wide or for one topic, to a model endpoint. The WebSearch role may name a
+    /// search provider instead. Exactly one of the two targets is set.
     /// </summary>
     public class ModelAssignment
     {
@@ -56,21 +57,14 @@ namespace MyMorningNews.Core.Models
         public string? TopicId { get; set; } = null;
 
         /// <summary>
-        /// Model endpoint.
+        /// Model endpoint. Null only when the WebSearch role names a search provider. May be null.
         /// </summary>
-        /// <exception cref="ArgumentNullException">Value is null or empty.</exception>
-        public string ModelEndpointId
-        {
-            get
-            {
-                return _ModelEndpointId;
-            }
-            set
-            {
-                if (String.IsNullOrWhiteSpace(value)) throw new ArgumentNullException(nameof(ModelEndpointId));
-                _ModelEndpointId = value;
-            }
-        }
+        public string? ModelEndpointId { get; set; } = null;
+
+        /// <summary>
+        /// Search provider for the WebSearch role; null when a model endpoint serves the role. May be null.
+        /// </summary>
+        public string? SearchProviderId { get; set; } = null;
 
         /// <summary>
         /// Model name overriding the endpoint default. May be null.
@@ -103,7 +97,6 @@ namespace MyMorningNews.Core.Models
 
         private string _Id = IdGenerator.GenerateModelAssignmentId();
         private string _TenantId = String.Empty;
-        private string _ModelEndpointId = String.Empty;
 
         #endregion
     }

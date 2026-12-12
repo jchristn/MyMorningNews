@@ -9,6 +9,7 @@ namespace MyMorningNews.Server.Routes
     using MyMorningNews.Core.Models;
     using MyMorningNews.Core.Requests;
     using MyMorningNews.Core.Responses;
+    using MyMorningNews.Core.Search;
     using MyMorningNews.Core.Services;
     using WatsonWebserver;
     using WatsonWebserver.Core;
@@ -43,8 +44,8 @@ namespace MyMorningNews.Server.Routes
             webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.POST, e + "/{id}/test", TestAsync, null, openApiMetadata: Doc("Send a sample prompt", "Models").WithRequestBody(Body<ModelTestRequest>()));
             webserver.Routes.PostAuthentication.Static.Add(HttpMethod.GET, "/v1.0/api/model-assignments", ListAssignmentsAsync, null, openApiMetadata: Paged(Doc("List task role assignments", "Models").WithParameter(QueryParam("topicId", typeof(string))).WithParameter(QueryParam("task", typeof(ModelTaskEnum)))));
             webserver.Routes.PostAuthentication.Static.Add(HttpMethod.POST, "/v1.0/api/model-assignments" + "/enumerate", ctx => EnumerateAsync(ctx, ListAssignmentsAsync), null, openApiMetadata: Paged(Doc("List task role assignments", "Models").WithParameter(QueryParam("topicId", typeof(string))).WithParameter(QueryParam("task", typeof(ModelTaskEnum)))).WithRequestBody(Body<EnumerationQuery>()));
-            webserver.Routes.PostAuthentication.Static.Add(HttpMethod.PUT, "/v1.0/api/model-assignments", UpsertAssignmentAsync, null, openApiMetadata: Doc("Assign a task role to an endpoint", "Models").WithRequestBody(Body<ModelAssignmentUpsertRequest>()));
-            webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.DELETE, "/v1.0/api/model-assignments/{id}", DeleteAssignmentAsync, null, openApiMetadata: Doc("Remove a topic assignment override", "Models"));
+            webserver.Routes.PostAuthentication.Static.Add(HttpMethod.PUT, "/v1.0/api/model-assignments", UpsertAssignmentAsync, null, openApiMetadata: Doc("Assign a task role to a model endpoint, or the WebSearch role to a model endpoint or a search provider", "Models").WithRequestBody(Body<ModelAssignmentUpsertRequest>()));
+            webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.DELETE, "/v1.0/api/model-assignments/{id}", DeleteAssignmentAsync, null, openApiMetadata: Doc("Remove a topic assignment override, or the tenant's WebSearch assignment", "Models"));
             webserver.Routes.PostAuthentication.Static.Add(HttpMethod.GET, "/v1.0/api/llm-calls", ListCallsAsync, null, openApiMetadata: Paged(Doc("List model calls", "Models").WithParameter(QueryParam("runId", typeof(string))).WithParameter(QueryParam("runStageId", typeof(string))).WithParameter(QueryParam("refinementSessionId", typeof(string))).WithParameter(QueryParam("briefingId", typeof(string))).WithParameter(QueryParam("modelEndpointId", typeof(string))).WithParameter(QueryParam("model", typeof(string))).WithParameter(QueryParam("promptKey", typeof(string))).WithParameter(QueryParam("userId", typeof(string))).WithParameter(QueryParam("topicId", typeof(string))).WithParameter(QueryParam("success", typeof(bool))).WithParameter(QueryParam("isDryRun", typeof(bool))).WithParameter(QueryParam("task", typeof(ModelTaskEnum)))));
             webserver.Routes.PostAuthentication.Static.Add(HttpMethod.POST, "/v1.0/api/llm-calls" + "/enumerate", ctx => EnumerateAsync(ctx, ListCallsAsync), null, openApiMetadata: Paged(Doc("List model calls", "Models").WithParameter(QueryParam("runId", typeof(string))).WithParameter(QueryParam("runStageId", typeof(string))).WithParameter(QueryParam("refinementSessionId", typeof(string))).WithParameter(QueryParam("briefingId", typeof(string))).WithParameter(QueryParam("modelEndpointId", typeof(string))).WithParameter(QueryParam("model", typeof(string))).WithParameter(QueryParam("promptKey", typeof(string))).WithParameter(QueryParam("userId", typeof(string))).WithParameter(QueryParam("topicId", typeof(string))).WithParameter(QueryParam("success", typeof(bool))).WithParameter(QueryParam("isDryRun", typeof(bool))).WithParameter(QueryParam("task", typeof(ModelTaskEnum)))).WithRequestBody(Body<EnumerationQuery>()));
             webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.GET, "/v1.0/api/llm-calls/{id}", ReadCallAsync, null, openApiMetadata: Doc("Read a model call with payloads", "Models"));
@@ -348,29 +349,50 @@ namespace MyMorningNews.Server.Routes
             if (tenantId == null) return;
             ModelAssignmentUpsertRequest? req = await ReadBodyAsync<ModelAssignmentUpsertRequest>(ctx).ConfigureAwait(false);
             if (req == null) return;
-            ModelEndpoint? endpoint = await Server.Database.ModelEndpoints.ReadAsync(tenantId, req.ModelEndpointId, ctx.Token).ConfigureAwait(false);
-            if (endpoint == null)
+            string? problem = await AssignmentProblemAsync(tenantId, req, ctx).ConfigureAwait(false);
+            if (problem != null)
             {
-                await SendErrorAsync(ctx, 400, "ValidationFailed", "Model endpoint " + req.ModelEndpointId + " was not found.").ConfigureAwait(false);
+                await SendErrorAsync(ctx, 400, "ValidationFailed", problem).ConfigureAwait(false);
                 return;
             }
 
-            bool embedding = req.Task == ModelTaskEnum.Embedding;
-            if (embedding ? !endpoint.SupportsEmbeddings : !endpoint.SupportsChat)
-            {
-                await SendErrorAsync(ctx, 400, "ValidationFailed", "Endpoint " + endpoint.Name + " does not serve " + (embedding ? "embeddings" : "chat") + ".").ConfigureAwait(false);
-                return;
-            }
-
+            bool byProvider = !String.IsNullOrWhiteSpace(req.SearchProviderId);
             EnumerationResult<ModelAssignment> existing = await Server.Database.ModelAssignments.EnumerateAsync(new ModelAssignmentFilter { TenantId = tenantId, Task = req.Task, PageSize = 100 }, ctx.Token).ConfigureAwait(false);
             ModelAssignment? a = existing.Objects.Find(x => String.Equals(x.TopicId, req.TopicId, StringComparison.Ordinal));
             bool created = a == null;
-            a ??= new ModelAssignment { TenantId = tenantId, Task = req.Task, TopicId = req.TopicId, ModelEndpointId = endpoint.Id };
-            a.ModelEndpointId = endpoint.Id;
-            a.ModelOverride = String.IsNullOrWhiteSpace(req.ModelOverride) ? null : req.ModelOverride.Trim();
-            a.ReasoningEffort = req.ReasoningEffort;
+            a ??= new ModelAssignment { TenantId = tenantId, Task = req.Task, TopicId = req.TopicId };
+            a.ModelEndpointId = byProvider ? null : req.ModelEndpointId;
+            a.SearchProviderId = byProvider ? req.SearchProviderId : null;
+            a.ModelOverride = byProvider || String.IsNullOrWhiteSpace(req.ModelOverride) ? null : req.ModelOverride.Trim();
+            a.ReasoningEffort = byProvider ? null : req.ReasoningEffort;
             a = created ? await Server.Database.ModelAssignments.CreateAsync(a, ctx.Token).ConfigureAwait(false) : await Server.Database.ModelAssignments.UpdateAsync(a, ctx.Token).ConfigureAwait(false);
             await SendJsonAsync(ctx, created ? 201 : 200, a).ConfigureAwait(false);
+        }
+
+        private async Task<string?> AssignmentProblemAsync(string tenantId, ModelAssignmentUpsertRequest req, HttpContextBase ctx)
+        {
+            bool search = req.Task == ModelTaskEnum.WebSearch;
+            if (!String.IsNullOrWhiteSpace(req.SearchProviderId))
+            {
+                if (!search) return "searchProviderId is only for the WebSearch role; give modelEndpointId for " + req.Task + ".";
+                if (!String.IsNullOrWhiteSpace(req.ModelEndpointId)) return "Give modelEndpointId or searchProviderId, not both.";
+                SearchProvider? provider = await Server.Database.SearchProviders.ReadAsync(tenantId, req.SearchProviderId, ctx.Token).ConfigureAwait(false);
+                if (provider == null) return "Search provider " + req.SearchProviderId + " was not found.";
+                if (!provider.Active) return "Search provider " + provider.Name + " is turned off.";
+                return SearchService.IsWebSearch(provider.Kind) ? null : provider.Name + " does not search the whole web. Choose SearXNG, Tavily, or You.com.";
+            }
+
+            if (String.IsNullOrWhiteSpace(req.ModelEndpointId)) return search ? "modelEndpointId or searchProviderId is required." : "modelEndpointId is required.";
+            ModelEndpoint? endpoint = await Server.Database.ModelEndpoints.ReadAsync(tenantId, req.ModelEndpointId, ctx.Token).ConfigureAwait(false);
+            if (endpoint == null) return "Model endpoint " + req.ModelEndpointId + " was not found.";
+            if (search)
+            {
+                return endpoint.SupportsWebSearch ? null : "Endpoint " + endpoint.Name + " (" + endpoint.Provider + ") has no web search of its own. Choose an OpenAI, Anthropic, Gemini, or xAI chat endpoint, Claude Code, Codex, or Gemini CLI, or a search provider.";
+            }
+
+            bool embedding = req.Task == ModelTaskEnum.Embedding;
+            bool serves = embedding ? endpoint.SupportsEmbeddings : endpoint.SupportsChat;
+            return serves ? null : "Endpoint " + endpoint.Name + " does not serve " + (embedding ? "embeddings" : "chat") + ".";
         }
 
         private async Task DeleteAssignmentAsync(HttpContextBase ctx)
@@ -385,7 +407,8 @@ namespace MyMorningNews.Server.Routes
                 return;
             }
 
-            if (a.TopicId == null)
+            // Web search goes back to the default search providers when nothing is assigned; every other role needs a model.
+            if (a.TopicId == null && a.Task != ModelTaskEnum.WebSearch)
             {
                 await SendErrorAsync(ctx, 409, "Conflict", "Tenant default assignments cannot be deleted; reassign them instead.").ConfigureAwait(false);
                 return;

@@ -17,6 +17,11 @@ namespace MyMorningNews.Sdk.Models
         public string ProviderId { get; set; } = String.Empty;
 
         /// <summary>
+        /// Name of the search provider, or of the model endpoint that searched.
+        /// </summary>
+        public string ProviderName { get; set; } = String.Empty;
+
+        /// <summary>
         /// Provider kind.
         /// </summary>
         public string Kind { get; set; } = String.Empty;

@@ -1089,7 +1089,8 @@
       "Composition": "Penyusunan",
       "PodcastScript": "Skrip podcast",
       "FeedbackAnalysis": "Analisis maklum balas",
-      "Embedding": "Pembenaman"
+      "Embedding": "Pembenaman",
+      "WebSearch": "Carian web"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "Markdown taklimat",
         "PodcastScript": "Skrip audio",
         "FeedbackAnalysis": "Penandaan sebab dan keutamaan",
-        "Embedding": "Vektor untuk nyahduplikasi dan pertalian"
+        "Embedding": "Vektor untuk nyahduplikasi dan pertalian",
+        "WebSearch": "Mencari halaman di web"
       },
       "overridesTitle": "Penggantian topik",
       "overridesIntro": "Sesuatu topik boleh menjalankan peranan pada titik akhir yang berbeza daripada lalai penyewa.",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} kini melayani {count, plural, other {# tugas}}",
       "saveAll": "Simpan semua perubahan ({count})",
       "savedAll": "{count, plural, other {# tugasan disimpan}}",
-      "savedSome": "{saved} daripada {total} tugasan disimpan. Cuba yang selebihnya sekali lagi."
+      "savedSome": "{saved} daripada {total} tugasan disimpan. Cuba yang selebihnya sekali lagi.",
+      "defaultSearch": "Penyedia carian lalai",
+      "groupApis": "API model",
+      "groupClis": "CLI ejen",
+      "groupSearch": "API carian",
+      "testSearch": "Uji carian web",
+      "webSearchHelp": "API model, CLI ejen atau API carian boleh melakukannya. Suapan, Hacker News dan arXiv sentiasa dijalankan bersamanya, dan topik yang memilih penyedia carian sendiri akan mengekalkannya. Titik akhir Ollama dan yang serasi dengan OpenAI tiada carian web. Menggunakan satu titik akhir untuk semua tugas tidak mengubah baris ini."
     },
     "calls": {
       "detailTitle": "Panggilan model",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "Topik ini",
         "tenant": "Lalai penyewa",
-        "fallback": "Titik akhir pertama yang tersedia"
+        "fallback": "Titik akhir pertama yang tersedia",
+        "search": "Penyedia carian"
       },
       "change": "Ubah tugasan pada halaman Model",
       "view": "Lihat tugasan pada halaman Model"
@@ -4439,6 +4448,10 @@
       "run": "Dapatkan",
       "updated": "Cache dikemas kini",
       "status": "Status cache"
+    },
+    "role": {
+      "note": "{name} kini membuat carian web. SearXNG, Tavily dan You.com hanya digunakan apabila dipilih untuk sesuatu topik atau untuk peranan itu.",
+      "change": "Ubah di halaman Model"
     }
   },
   "runCharts": {

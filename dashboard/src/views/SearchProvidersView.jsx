@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import { Braces, FlaskConical, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import useFormat from '../hooks/useFormat.js';
 import { pagedQuery } from '../utils/api.js';
 import { fieldErrors } from '../utils/errors.js';
 import FetchDiagnostic from './search/FetchDiagnostic.jsx';
+import { TestModal } from './search/TestModal.jsx';
+import WebSearchRoleNote from './search/WebSearchRoleNote.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import CopyableId from '../components/CopyableId.jsx';
 import DataTable from '../components/DataTable.jsx';
@@ -20,92 +20,11 @@ import PageHeader from '../components/PageHeader.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import RunCharts from './runs/RunCharts.jsx';
 
-// Kinds a tenant can add. Hosted model web search is set on OpenAI, Azure, or xAI model endpoints instead.
+// Kinds a tenant can add. A model's own web search is not one: the web search role is assigned to it on the Models page.
 export const SEARCH_KINDS = ['Searxng', 'Tavily', 'YouCom', 'Rss', 'HackerNews', 'Arxiv'];
 const NEEDS_ENDPOINT = ['Searxng'];
 const NEEDS_KEY = ['Tavily', 'YouCom'];
 const EMPTY = { name: '', kind: 'Searxng', endpoint: '', credentialId: '', isDefault: true, maxResults: 10, timeoutMs: 15000, active: true };
-
-// Run a test query against one provider and show what came back.
-export function TestModal({ provider, onClose, onTested }) {
-  const { t } = useTranslation();
-  const f = useFormat();
-  const { apiClient } = useAuth();
-  const [query, setQuery] = useState('artificial intelligence');
-  const [feeds, setFeeds] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [outcome, setOutcome] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    setOutcome(null);
-    setError(null);
-  }, [provider]);
-
-  async function run() {
-    setBusy(true);
-    setError(null);
-    try {
-      const body = { query, maxResults: 5 };
-      if (provider.kind === 'Rss') body.feedUrls = feeds.split(/\s+/).filter(Boolean);
-      setOutcome(await apiClient.testSearchProvider(provider.id, body));
-      onTested();
-    } catch (err) {
-      setError(err);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Modal
-      open={Boolean(provider)}
-      title={t('searchProviders.test.title')}
-      subtitle={provider ? provider.name : null}
-      onClose={onClose}
-      footer={
-        <button type="button" className="button primary" onClick={run} disabled={busy || !query.trim()}>
-          <FlaskConical size={14} aria-hidden="true" /> {busy ? t('common.working') : t('searchProviders.test.run')}
-        </button>
-      }
-    >
-      <ErrorState error={error} inline onDismiss={() => setError(null)} />
-      <FormField id="search-test-query" label={t('searchProviders.test.query')}>
-        <input id="search-test-query" value={query} onChange={(e) => setQuery(e.target.value)} />
-      </FormField>
-      {provider && provider.kind === 'Rss' ? (
-        <FormField id="search-test-feeds" label={t('searchProviders.test.feeds')} help={t('searchProviders.test.feedsHelp')}>
-          <textarea id="search-test-feeds" rows={3} className="mono" value={feeds} onChange={(e) => setFeeds(e.target.value)} />
-        </FormField>
-      ) : null}
-      {outcome ? (
-        <div className="stack">
-          <p className="small">
-            {outcome.success ? <StatusBadge tone="success">{t('searchProviders.test.ok')}</StatusBadge> : <StatusBadge tone="danger">{t('searchProviders.test.failed')}</StatusBadge>}{' '}
-            <span className="muted">{f.duration(outcome.durationMs)}</span>
-          </p>
-          {outcome.error ? <p className="small">{outcome.error}</p> : null}
-          {Array.isArray(outcome.hits) && outcome.hits.length ? (
-            <ol className="small" aria-label={t('searchProviders.test.results')}>
-              {outcome.hits.map((h) => (
-                <li key={h.url + h.rank}>
-                  <a href={h.url} target="_blank" rel="noreferrer">
-                    {h.title || h.url}
-                  </a>
-                  {h.snippet ? <span className="muted"> {h.snippet}</span> : null}
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="muted small">{t('searchProviders.test.noResults')}</p>
-          )}
-        </div>
-      ) : null}
-    </Modal>
-  );
-}
-
-TestModal.propTypes = { provider: PropTypes.object, onClose: PropTypes.func.isRequired, onTested: PropTypes.func.isRequired };
 
 // Search providers the research pipeline queries (plan section 12): SearXNG, Tavily, You.com, RSS, Hacker News, and
 // arXiv. Default providers are used by every topic that has not chosen its own.
@@ -199,6 +118,7 @@ export default function SearchProvidersView() {
     <div className="page">
       <PageHeader title={t('nav.items.searchProviders')} summary={t('routes.searchProviders.summary')} />
       <div className="notice notice-info">{t('searchProviders.about')}</div>
+      <WebSearchRoleNote />
       {canWrite ? <FetchDiagnostic /> : null}
       <RunCharts charts={['providers']} tenantWide rangeStorage="mymorningnews.searchProviders.runCharts" />
       <section className="panel">

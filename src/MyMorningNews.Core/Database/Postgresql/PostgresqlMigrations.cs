@@ -377,7 +377,15 @@ COALESCE(SUM(reasoningtokens), 0) AS reasoning FROM llmcalls WHERE runid IS NOT 
                     "CREATE INDEX IF NOT EXISTS ix_runhistorysnapshots_briefingid ON runhistorysnapshots (tenantid, briefingid)",
                     "CREATE UNIQUE INDEX IF NOT EXISTS ux_runhistorysnapshots_edition_briefing ON runhistorysnapshots (tenantid, briefingid) WHERE editionid IS NOT NULL"
                 })),
-            new SchemaMigration(42, "Notice when a plan change leaves more custom topics than the plan allows", TopicSlotNoticeQueries.Schema)
+            new SchemaMigration(42, "Notice when a plan change leaves more custom topics than the plan allows", TopicSlotNoticeQueries.Schema),
+            new SchemaMigration(43, "Assign the web search role to a model endpoint or a search provider", new List<string>
+            {
+                "ALTER TABLE modelassignments ALTER COLUMN modelendpointid DROP NOT NULL",
+                "ALTER TABLE modelassignments ADD COLUMN IF NOT EXISTS searchproviderid VARCHAR(64) REFERENCES searchproviders(id) ON DELETE CASCADE",
+                "ALTER TABLE modelassignments DROP CONSTRAINT IF EXISTS ck_modelassignments_target",
+                "ALTER TABLE modelassignments ADD CONSTRAINT ck_modelassignments_target CHECK ((modelendpointid IS NULL) <> (searchproviderid IS NULL) AND (searchproviderid IS NULL OR task = 'WebSearch'))",
+                "CREATE INDEX IF NOT EXISTS ix_modelassignments_searchproviderid ON modelassignments (searchproviderid)"
+            })
         };
 
         private static List<string> Concat(params IReadOnlyList<string>[] parts)

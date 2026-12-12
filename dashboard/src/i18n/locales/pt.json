@@ -1089,7 +1089,8 @@
       "Composition": "Composição",
       "PodcastScript": "Roteiro de podcast",
       "FeedbackAnalysis": "Análise de feedback",
-      "Embedding": "Embedding"
+      "Embedding": "Embedding",
+      "WebSearch": "Pesquisa na web"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "Markdown do boletim",
         "PodcastScript": "Roteiro de áudio",
         "FeedbackAnalysis": "Marcação de motivos e preferências",
-        "Embedding": "Vetores para remoção de duplicatas e afinidade"
+        "Embedding": "Vetores para remoção de duplicatas e afinidade",
+        "WebSearch": "Encontrar páginas na web"
       },
       "overridesTitle": "Substituições por tema",
       "overridesIntro": "Um tema pode executar uma função em um endpoint diferente do padrão do locatário.",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} agora atende {count, plural, one {# tarefa} other {# tarefas}}",
       "saveAll": "Salvar todas as alterações ({count})",
       "savedAll": "{count, plural, one {# atribuição salva} other {# atribuições salvas}}",
-      "savedSome": "{saved} de {total} atribuições salvas. Tente as restantes novamente."
+      "savedSome": "{saved} de {total} atribuições salvas. Tente as restantes novamente.",
+      "defaultSearch": "Provedores de pesquisa padrão",
+      "groupApis": "APIs de modelos",
+      "groupClis": "CLIs de agentes",
+      "groupSearch": "APIs de pesquisa",
+      "testSearch": "Testar a pesquisa na web",
+      "webSearchHelp": "Uma API de modelo, uma CLI de agente ou uma API de pesquisa pode fazer isso. Feeds, Hacker News e arXiv sempre são consultados também, e os temas que escolheram seus próprios provedores de pesquisa os mantêm. Endpoints do Ollama e compatíveis com a OpenAI não têm pesquisa na web. Aplicar um endpoint a todas as tarefas não altera esta linha."
     },
     "calls": {
       "detailTitle": "Chamada de modelo",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "Este tema",
         "tenant": "Padrão do locatário",
-        "fallback": "Primeiro endpoint disponível"
+        "fallback": "Primeiro endpoint disponível",
+        "search": "Provedores de pesquisa"
       },
       "change": "Alterar atribuições na página Modelos de IA",
       "view": "Ver atribuições na página Modelos de IA"
@@ -4439,6 +4448,10 @@
       "run": "Obter",
       "updated": "Cache atualizado",
       "status": "Estado do cache"
+    },
+    "role": {
+      "note": "{name} faz agora as pesquisas na web. SearXNG, Tavily e You.com só são usados onde foram escolhidos para um tema ou para essa função.",
+      "change": "Alterar na página Modelos de IA"
     }
   },
   "runCharts": {

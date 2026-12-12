@@ -55,6 +55,7 @@ namespace MyMorningNews.Core.Pipeline.Stages
             }
 
             int succeeded = 0;
+            string? firstError = null;
             object gateLock = new object();
             using (SemaphoreSlim gate = new SemaphoreSlim(4))
             {
@@ -69,7 +70,11 @@ namespace MyMorningNews.Core.Pipeline.Stages
                             MaxResults = services.Settings.Pipeline.MaxResultsPerQuery,
                             ExcludeDomains = blocked,
                             FeedUrls = call.Provider.Kind == SearchProviderKindEnum.Rss ? feeds : new List<string>(),
-                            SinceUtc = call.Provider.Kind == SearchProviderKindEnum.Rss ? ctx.SinceUtc : null
+                            SinceUtc = call.Provider.Kind == SearchProviderKindEnum.Rss || call.Provider.Kind == SearchProviderKindEnum.HostedModelWebSearch ? ctx.SinceUtc : null,
+                            TenantId = ctx.Run.TenantId,
+                            UserId = ctx.Topic.UserId,
+                            TopicId = ctx.Topic.Id,
+                            RunId = ctx.Run.Id
                         }, token).ConfigureAwait(false);
                         TopicDimension? dim = call.Query.Dimension == null ? null : ctx.Dimensions.FirstOrDefault(d => String.Equals(d.Name, call.Query.Dimension.Trim(), StringComparison.OrdinalIgnoreCase));
                         SearchQuery row = await services.Database.SearchQueries.CreateAsync(new SearchQuery
@@ -88,6 +93,7 @@ namespace MyMorningNews.Core.Pipeline.Stages
                             ErrorMessage = outcome.Error
                         }, token).ConfigureAwait(false);
                         if (outcome.Success) Interlocked.Increment(ref succeeded);
+                        else Interlocked.CompareExchange(ref firstError, outcome.ProviderName + ": " + outcome.Error, null);
                         foreach (SearchHit h in outcome.Hits)
                         {
                             SearchResult result = await services.Database.SearchResults.CreateAsync(new SearchResult
@@ -114,7 +120,12 @@ namespace MyMorningNews.Core.Pipeline.Stages
                 })).ConfigureAwait(false);
             }
 
-            if (calls.Count > 0 && succeeded == 0) throw new InvalidOperationException("Every search provider failed; see the run's queries for the errors.");
+            if (calls.Count > 0 && succeeded == 0)
+            {
+                string detail = firstError == null ? String.Empty : " First error: " + (firstError.Length > 400 ? firstError.Substring(0, 400) : firstError);
+                throw new InvalidOperationException("Every search provider failed; see the run's queries for the errors." + detail);
+            }
+
             return StageOutcome.Of(calls.Count, ctx.Results.Count);
         }
     }

@@ -9,6 +9,7 @@ namespace MyMorningNews.Core.Services
     using System.Threading;
     using System.Threading.Tasks;
     using MyMorningNews.Core.Enums;
+    using MyMorningNews.Core.Helpers;
     using MyMorningNews.Core.Models;
     using MyMorningNews.Core.Settings;
     using PolyPrompt.Clients;
@@ -210,40 +211,29 @@ namespace MyMorningNews.Core.Services
         /// <exception cref="ArgumentNullException">An argument is null.</exception>
         /// <exception cref="ArgumentException">The provider is not an agent CLI, there is nothing to send, or a needed secret is missing.</exception>
         /// <exception cref="InvalidOperationException">Agent CLIs are turned off on this server.</exception>
-        public async Task<CliAgentResult> RunAsync(ModelEndpoint endpoint, string? secret, string model, List<ChatMessage> messages, CancellationToken token = default)
+        public Task<CliAgentResult> RunAsync(ModelEndpoint endpoint, string? secret, string model, List<ChatMessage> messages, CancellationToken token = default)
+        {
+            return RunCoreAsync(endpoint, secret, model, messages, false, token);
+        }
+
+        /// <summary>
+        /// Run one turn with the CLI's own web search tool allowed and its local tools still restricted. Messages are read as
+        /// in <see cref="RunAsync"/>.
+        /// </summary>
+        /// <param name="endpoint">Endpoint.</param>
+        /// <param name="secret">Stored secret for the endpoint's method, or null.</param>
+        /// <param name="model">Model, or <see cref="DefaultModel"/> for the CLI's own default.</param>
+        /// <param name="messages">Conversation.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>The CLI's result.</returns>
+        /// <exception cref="ArgumentNullException">An argument is null.</exception>
+        /// <exception cref="ArgumentException">The provider is not an agent CLI, there is nothing to send, or a needed secret is missing.</exception>
+        /// <exception cref="InvalidOperationException">Agent CLIs are turned off on this server.</exception>
+        public Task<CliAgentResult> RunWebSearchAsync(ModelEndpoint endpoint, string? secret, string model, List<ChatMessage> messages, CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(endpoint);
-            ArgumentNullException.ThrowIfNull(messages);
-            if (!IsAgentCli(endpoint.Provider)) throw new ArgumentException(endpoint.Provider + " is not an agent CLI.");
-            if (!Allowed()) throw new InvalidOperationException("Agent CLIs are turned off on this server (Models.AllowAgentClis). Use a provider API key instead.");
-            ModelAuthMethodEnum method = EffectiveMethod(endpoint);
-            if (NeedsSecret(method) && String.IsNullOrWhiteSpace(secret))
-                throw new ArgumentException(endpoint.Name + " needs " + Describe(method, endpoint.Provider) + ". Add it on the Setup page.");
-
-            List<ChatMessage> conversation = messages.Where(m => !String.Equals(m.Role, "system", StringComparison.OrdinalIgnoreCase)).ToList();
-            if (conversation.Count == 0) throw new ArgumentException("There is no prompt to send.");
-            string system = String.Join("\n\n", messages.Where(m => String.Equals(m.Role, "system", StringComparison.OrdinalIgnoreCase)).Select(m => m.Text ?? String.Empty));
-            ChatMessage last = conversation[conversation.Count - 1];
-
-            string home = PrepareHome(endpoint, method, secret);
-            string work = Path.Combine(home, "work");
-            Directory.CreateDirectory(work);
-
-            CliAgentRequest request = new CliAgentRequest(String.IsNullOrWhiteSpace(last.Text) ? "(empty)" : last.Text!)
-            {
-                SystemPrompt = String.IsNullOrWhiteSpace(system) ? null : system,
-                History = conversation.Count > 1 ? conversation.Take(conversation.Count - 1).ToList() : null,
-                Model = String.IsNullOrWhiteSpace(model) || String.Equals(model, DefaultModel, StringComparison.OrdinalIgnoreCase) ? null : model,
-                WorkingDirectory = work,
-                TimeoutMs = Math.Max(1000, endpoint.TimeoutMs),
-                PermissionMode = CliPermissionMode.Restricted,
-                Environment = BuildEnvironment(endpoint.Provider, method, secret, home)
-            };
-
-            using (CliAgentClientBase client = CreateClient(endpoint.Provider))
-            {
-                return await client.RunAsync(request, token).ConfigureAwait(false);
-            }
+            if (!WebSearchSupport.Supports(endpoint.Provider)) throw new ArgumentException(endpoint.Provider + " has no web search of its own.");
+            return RunCoreAsync(endpoint, secret, model, messages, true, token);
         }
 
         /// <summary>
@@ -286,6 +276,59 @@ namespace MyMorningNews.Core.Services
         #endregion
 
         #region Private-Methods
+
+        private async Task<CliAgentResult> RunCoreAsync(ModelEndpoint endpoint, string? secret, string model, List<ChatMessage> messages, bool webSearch, CancellationToken token)
+        {
+            ArgumentNullException.ThrowIfNull(endpoint);
+            ArgumentNullException.ThrowIfNull(messages);
+            if (!IsAgentCli(endpoint.Provider)) throw new ArgumentException(endpoint.Provider + " is not an agent CLI.");
+            if (!Allowed()) throw new InvalidOperationException("Agent CLIs are turned off on this server (Models.AllowAgentClis). Use a provider API key instead.");
+            ModelAuthMethodEnum method = EffectiveMethod(endpoint);
+            if (NeedsSecret(method) && String.IsNullOrWhiteSpace(secret))
+                throw new ArgumentException(endpoint.Name + " needs " + Describe(method, endpoint.Provider) + ". Add it on the Setup page.");
+
+            List<ChatMessage> conversation = messages.Where(m => !String.Equals(m.Role, "system", StringComparison.OrdinalIgnoreCase)).ToList();
+            if (conversation.Count == 0) throw new ArgumentException("There is no prompt to send.");
+            string system = String.Join("\n\n", messages.Where(m => String.Equals(m.Role, "system", StringComparison.OrdinalIgnoreCase)).Select(m => m.Text ?? String.Empty));
+            ChatMessage last = conversation[conversation.Count - 1];
+
+            string home = PrepareHome(endpoint, method, secret);
+            string work = Path.Combine(home, "work");
+            Directory.CreateDirectory(work);
+
+            CliAgentRequest request = new CliAgentRequest(String.IsNullOrWhiteSpace(last.Text) ? "(empty)" : last.Text!)
+            {
+                SystemPrompt = String.IsNullOrWhiteSpace(system) ? null : system,
+                History = conversation.Count > 1 ? conversation.Take(conversation.Count - 1).ToList() : null,
+                Model = String.IsNullOrWhiteSpace(model) || String.Equals(model, DefaultModel, StringComparison.OrdinalIgnoreCase) ? null : model,
+                WorkingDirectory = work,
+                TimeoutMs = Math.Max(1000, endpoint.TimeoutMs),
+                PermissionMode = CliPermissionMode.Restricted,
+                ExtraArguments = webSearch ? WebSearchArguments(endpoint.Provider) : null,
+                Environment = BuildEnvironment(endpoint.Provider, method, secret, home)
+            };
+
+            using (CliAgentClientBase client = CreateClient(endpoint.Provider))
+            {
+                return await client.RunAsync(request, token).ConfigureAwait(false);
+            }
+        }
+
+        private static Dictionary<string, string?>? WebSearchArguments(ModelProviderEnum provider)
+        {
+            switch (provider)
+            {
+                // Added after the restricted defaults (Read, Glob, Grep), which are then denied so a page cannot steer the CLI to local files.
+                case ModelProviderEnum.ClaudeCode:
+                    return new Dictionary<string, string?> { { "--tools", "WebSearch" }, { "--allowedTools", "WebSearch" }, { "--disallowedTools", "Read,Glob,Grep" } };
+                case ModelProviderEnum.Codex:
+                    return new Dictionary<string, string?> { { "-c", "web_search=\"live\"" } };
+                case ModelProviderEnum.GeminiCli:
+                    return new Dictionary<string, string?> { { "--allowed-tools", "google_web_search" } };
+                default:
+                    return null;
+            }
+        }
 
         private CliAgentClientBase CreateClient(ModelProviderEnum provider)
         {

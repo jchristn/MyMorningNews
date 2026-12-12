@@ -58,6 +58,11 @@ namespace MyMorningNews.Core.Enums
         /// <summary>
         /// Embeddings.
         /// </summary>
-        Embedding
+        Embedding,
+
+        /// <summary>
+        /// Web search during research. Served by a model endpoint with hosted web search, an agent CLI, or a search provider.
+        /// </summary>
+        WebSearch
     }
 }

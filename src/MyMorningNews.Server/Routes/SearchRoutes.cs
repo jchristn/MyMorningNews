@@ -39,6 +39,7 @@ namespace MyMorningNews.Server.Routes
             webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.PUT, B + "/{id}", UpdateAsync, null, openApiMetadata: Doc("Update a search provider", "Search").WithRequestBody(Body<SearchProviderUpsertRequest>()));
             webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.DELETE, B + "/{id}", DeleteAsync, null, openApiMetadata: Doc("Delete a search provider", "Search"));
             webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.POST, B + "/{id}/test", TestAsync, null, openApiMetadata: Doc("Run a test query", "Search").WithRequestBody(Body<SearchTestRequest>()));
+            webserver.Routes.PostAuthentication.Static.Add(HttpMethod.POST, "/v1.0/api/web-search/test", TestRoleAsync, null, openApiMetadata: Doc("Run a test query through whatever serves the WebSearch role: the assigned model endpoint or search provider, or the default web search provider when none is assigned", "Search").WithRequestBody(Body<SearchTestRequest>()));
             webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.GET, "/v1.0/api/topics/{id}/search-providers", TopicProvidersAsync, null, openApiMetadata: Paged(Doc("Search providers a topic uses", "Search")));
             webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.POST, "/v1.0/api/topics/{id}/search-providers" + "/enumerate", ctx => EnumerateAsync(ctx, TopicProvidersAsync), null, openApiMetadata: Paged(Doc("Search providers a topic uses", "Search")).WithRequestBody(Body<EnumerationQuery>()));
             webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.PUT, "/v1.0/api/topics/{id}/search-providers", SetTopicProvidersAsync, null, openApiMetadata: Doc("Choose a topic's search providers (empty uses the tenant defaults)", "Search")
@@ -119,6 +120,34 @@ namespace MyMorningNews.Server.Routes
             p.LastTestedUtc = DateTime.UtcNow;
             p.LastTestOk = outcome.Success;
             await Server.Database.SearchProviders.UpdateAsync(p, ctx.Token).ConfigureAwait(false);
+            await SendJsonAsync(ctx, 200, outcome).ConfigureAwait(false);
+        }
+
+        private async Task TestRoleAsync(HttpContextBase ctx)
+        {
+            if (!await AuthorizeAsync(ctx, RequestTypeEnum.ModelExecute).ConfigureAwait(false)) return;
+            string? tenantId = await RequireTenantAsync(ctx).ConfigureAwait(false);
+            if (tenantId == null) return;
+            SearchTestRequest req = new SearchTestRequest();
+            if (!String.IsNullOrWhiteSpace(ctx.Request.DataAsString))
+            {
+                SearchTestRequest? parsed = await ReadBodyAsync<SearchTestRequest>(ctx).ConfigureAwait(false);
+                if (parsed == null) return;
+                req = parsed;
+            }
+
+            string? userId = Context(ctx).UserId;
+            SearchProvider? searcher = (await Server.Search.SearchersAsync(tenantId, null, userId, ctx.Token).ConfigureAwait(false)).FirstOrDefault(p => SearchService.IsWebSearch(p.Kind));
+            if (searcher == null)
+            {
+                await SendErrorAsync(ctx, 409, "Conflict", "Nothing serves web search. Assign the WebSearch role on the Models page, or turn on a web search provider.").ConfigureAwait(false);
+                return;
+            }
+
+            SearchOutcome outcome = await Server.Search.SearchAsync(searcher, new ResearchSearchRequest
+            {
+                Query = req.Query, MaxResults = req.MaxResults, TenantId = tenantId, UserId = userId, IsDryRun = true
+            }, ctx.Token).ConfigureAwait(false);
             await SendJsonAsync(ctx, 200, outcome).ConfigureAwait(false);
         }
 
@@ -205,7 +234,7 @@ namespace MyMorningNews.Server.Routes
             if (!String.IsNullOrWhiteSpace(req.Name)) p.Name = req.Name.Trim().Length > 128 ? req.Name.Trim().Substring(0, 128) : req.Name.Trim();
             if (req.Kind.HasValue)
             {
-                if (req.Kind.Value == SearchProviderKindEnum.HostedModelWebSearch) return "Hosted model web search is configured on OpenAI or xAI model endpoints, not as a search provider.";
+                if (req.Kind.Value == SearchProviderKindEnum.HostedModelWebSearch) return "A model's own web search is not a search provider. Assign the WebSearch role to the model endpoint on the Models page instead.";
                 p.Kind = req.Kind.Value;
             }
 

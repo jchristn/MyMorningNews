@@ -1089,7 +1089,8 @@
       "Composition": "Rédaction",
       "PodcastScript": "Script de podcast",
       "FeedbackAnalysis": "Analyse des avis",
-      "Embedding": "Embedding"
+      "Embedding": "Embedding",
+      "WebSearch": "Recherche web"
     },
     "provider": {
       "Anthropic": "Anthropic",
@@ -1598,7 +1599,8 @@
         "Composition": "Markdown du briefing",
         "PodcastScript": "Script audio",
         "FeedbackAnalysis": "Étiquetage des motifs et préférences",
-        "Embedding": "Vecteurs pour le dédoublonnage et l’affinité"
+        "Embedding": "Vecteurs pour le dédoublonnage et l’affinité",
+        "WebSearch": "Trouver des pages sur le web"
       },
       "overridesTitle": "Remplacements par sujet",
       "overridesIntro": "Un sujet peut exécuter un rôle sur un autre point de terminaison que celui par défaut du locataire.",
@@ -1617,7 +1619,13 @@
       "bulkDone": "{name} prend maintenant en charge {count, plural, one {# tâche} other {# tâches}}",
       "saveAll": "Enregistrer toutes les modifications ({count})",
       "savedAll": "{count, plural, one {# attribution enregistrée} other {# attributions enregistrées}}",
-      "savedSome": "{saved} attributions sur {total} enregistrées. Réessayez les autres."
+      "savedSome": "{saved} attributions sur {total} enregistrées. Réessayez les autres.",
+      "defaultSearch": "Fournisseurs de recherche par défaut",
+      "groupApis": "API de modèles",
+      "groupClis": "CLI d’agents",
+      "groupSearch": "API de recherche",
+      "testSearch": "Tester la recherche web",
+      "webSearchHelp": "Une API de modèle, une CLI d’agent ou une API de recherche peut s’en charger. Les flux, Hacker News et arXiv sont toujours consultés en plus, et les sujets qui ont choisi leurs propres fournisseurs de recherche les gardent. Les points de terminaison Ollama et compatibles OpenAI n’ont pas de recherche web. Appliquer un point de terminaison à toutes les tâches ne modifie pas cette ligne."
     },
     "calls": {
       "detailTitle": "Appel de modèle",
@@ -2208,7 +2216,8 @@
       "scope": {
         "topic": "Ce sujet",
         "tenant": "Valeur par défaut du locataire",
-        "fallback": "Premier point de terminaison disponible"
+        "fallback": "Premier point de terminaison disponible",
+        "search": "Fournisseurs de recherche"
       },
       "change": "Modifier les attributions sur la page Modèles d’IA",
       "view": "Voir les attributions sur la page Modèles d’IA"
@@ -4439,6 +4448,10 @@
       "run": "Récupérer",
       "updated": "Cache mis à jour",
       "status": "État du cache"
+    },
+    "role": {
+      "note": "{name} effectue désormais les recherches web. SearXNG, Tavily et You.com ne servent que là où ils ont été choisis pour un sujet ou pour ce rôle.",
+      "change": "Modifier sur la page Modèles d’IA"
     }
   },
   "runCharts": {

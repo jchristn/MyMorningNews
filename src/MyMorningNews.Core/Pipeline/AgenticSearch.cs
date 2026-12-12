@@ -155,7 +155,7 @@ namespace MyMorningNews.Core.Pipeline
             int shown = 0;
             foreach (SearchProvider p in providers.Take(2))
             {
-                SearchOutcome outcome = await services.Search.SearchAsync(p, new ResearchSearchRequest { Query = query, MaxResults = max, ExcludeDomains = blocked }, token).ConfigureAwait(false);
+                SearchOutcome outcome = await services.Search.SearchAsync(p, new ResearchSearchRequest { Query = query, MaxResults = max, ExcludeDomains = blocked, TenantId = ctx.Run.TenantId, UserId = ctx.Topic.UserId, TopicId = ctx.Topic.Id, RunId = ctx.Run.Id }, token).ConfigureAwait(false);
                 SearchQuery row = await services.Database.SearchQueries.CreateAsync(new SearchQuery
                 {
                     TenantId = ctx.Run.TenantId, RunId = ctx.Run.Id, TopicId = ctx.Topic.Id, QueryText = query, Rationale = "Agentic search", SearchProviderId = p.Id,

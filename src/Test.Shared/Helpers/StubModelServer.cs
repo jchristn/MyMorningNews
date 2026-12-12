@@ -243,6 +243,12 @@ namespace Test.Shared.Helpers
                     return;
                 }
 
+                if (path.Contains("/hosted", StringComparison.Ordinal))
+                {
+                    await HostedSearchAsync(ctx, path, body).ConfigureAwait(false);
+                    return;
+                }
+
                 if (path.EndsWith("/you/search", StringComparison.Ordinal))
                 {
                     await WriteAsync(ctx, 200, "{\"results\":{\"web\":[{\"title\":\"You one\",\"url\":\"https://you.example.com/1\",\"description\":\"From You.\",\"snippets\":[\"s\"]}],\"news\":[]},\"metadata\":{\"query\":\"q\"}}").ConfigureAwait(false);
@@ -428,6 +434,52 @@ namespace Test.Shared.Helpers
                 {
                 }
             }
+        }
+
+        // Hosted web search as OpenAI and xAI (/responses), Anthropic (/messages), and Gemini (:generateContent) answer it. The
+        // answer always lists one page the provider never reported (made-up.example.com), which must be dropped.
+        private async Task HostedSearchAsync(HttpListenerContext ctx, string path, string body)
+        {
+            if (path.Contains("/grounding-api-redirect/", StringComparison.Ordinal))
+            {
+                ctx.Response.AddHeader("Location", BaseUrl + "/news/" + (path.EndsWith("/a", StringComparison.Ordinal) ? "a.html" : "b.html"));
+                await WriteAsync(ctx, 302, "{}").ConfigureAwait(false);
+                return;
+            }
+
+            Requests.Enqueue(body);
+            if (path.Contains("/hosted503/", StringComparison.Ordinal)) { await WriteAsync(ctx, 503, "{\"error\":{\"message\":\"overloaded\"}}").ConfigureAwait(false); return; }
+            if (path.Contains("/hosted400/", StringComparison.Ordinal)) { await WriteAsync(ctx, 400, "{\"error\":{\"message\":\"web search is not supported\"}}").ConfigureAwait(false); return; }
+            bool searched = !path.Contains("/hostedmemory/", StringComparison.Ordinal);
+            string a = BaseUrl + "/news/a.html";
+            string b = BaseUrl + "/news/b.html";
+            string answer = JsonSerializer.Serialize("```json\n{\"results\":[{\"title\":\"Rebates expand\",\"url\":\"" + a + "?utm_source=openai\",\"snippet\":\"New rebates.\",\"published\":\"2026-11-18\"}," +
+                "{\"title\":\"Invented\",\"url\":\"https://made-up.example.com/x\",\"snippet\":\"No such page.\",\"published\":null}," +
+                "{\"title\":\"\",\"url\":\"" + b + "\",\"snippet\":\"Standards.\",\"published\":null}]}\n```");
+            if (path.EndsWith("/responses", StringComparison.Ordinal))
+            {
+                string call = searched ? "{\"type\":\"web_search_call\",\"id\":\"ws_1\",\"status\":\"completed\",\"action\":{\"type\":\"search\",\"query\":\"q\",\"sources\":[{\"type\":\"url\",\"url\":\"" + a + "\"},{\"type\":\"url\",\"url\":\"" + b + "\"}]}}," : String.Empty;
+                await WriteAsync(ctx, 200, "{\"id\":\"resp_1\",\"object\":\"response\",\"status\":\"completed\",\"model\":\"stub-hosted\",\"output\":[" + call +
+                    "{\"type\":\"message\",\"id\":\"msg_1\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":" + answer + ",\"annotations\":[]}]}]," +
+                    "\"usage\":{\"input_tokens\":100,\"output_tokens\":20,\"total_tokens\":120}}").ConfigureAwait(false);
+                return;
+            }
+
+            if (path.EndsWith("/messages", StringComparison.Ordinal))
+            {
+                bool resumed = body.Contains("srvtoolu_1", StringComparison.Ordinal);
+                string content = resumed
+                    ? "{\"type\":\"text\",\"text\":" + answer + "}"
+                    : "{\"type\":\"server_tool_use\",\"id\":\"srvtoolu_1\",\"name\":\"web_search\",\"input\":{\"query\":\"q\"}},{\"type\":\"web_search_tool_result\",\"tool_use_id\":\"srvtoolu_1\",\"content\":[" +
+                      "{\"type\":\"web_search_result\",\"url\":\"" + a + "\",\"title\":\"A\"},{\"type\":\"web_search_result\",\"url\":\"" + b + "\",\"title\":\"Efficiency standards tighten\"}]}";
+                await WriteAsync(ctx, 200, "{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[" + content + "],\"stop_reason\":\"" + (resumed ? "end_turn" : "pause_turn") +
+                    "\",\"usage\":{\"input_tokens\":50,\"output_tokens\":10}}").ConfigureAwait(false);
+                return;
+            }
+
+            await WriteAsync(ctx, 200, "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":" + answer + "}]},\"finishReason\":\"STOP\",\"groundingMetadata\":{\"webSearchQueries\":[\"q\"],\"groundingChunks\":[" +
+                "{\"web\":{\"uri\":\"" + BaseUrl + "/hosted/grounding-api-redirect/a\",\"title\":\"a.example\"}},{\"web\":{\"uri\":\"" + BaseUrl + "/hosted/grounding-api-redirect/b\",\"title\":\"b.example\"}}]}}]," +
+                "\"usageMetadata\":{\"promptTokenCount\":30,\"candidatesTokenCount\":9,\"thoughtsTokenCount\":4}}").ConfigureAwait(false);
         }
 
         private static async Task WriteSseAsync(HttpListenerContext ctx, List<string> events)

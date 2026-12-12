@@ -125,7 +125,7 @@ namespace Test.Shared.Suites
                 name = "stub setup", provider = "OpenAiCompatible", endpoint = StubModelServer.Shared.BaseUrl, model = "stub-chat", supportsChat = true,
                 supportsEmbeddings = true, embeddingModel = "stub-embed-8"
             }, token).ConfigureAwait(false)).Expect(201, "endpoint").Json<ModelEndpoint>();
-            foreach (ModelTaskEnum task in Enum.GetValues<ModelTaskEnum>())
+            foreach (ModelTaskEnum task in Enum.GetValues<ModelTaskEnum>().Where(t => t != ModelTaskEnum.WebSearch))
                 (await ta.Client.PutAsync("/v1.0/api/model-assignments", new { task = task.ToString(), modelEndpointId = e.Id }, token).ConfigureAwait(false)).Expect(200, "assign " + task);
 
             SetupStatusResponse s = await StatusAsync(ta, token).ConfigureAwait(false);

@@ -406,6 +406,8 @@ client.model_endpoints.update(ep.id, clear_fields=["temperature", "contextLength
 client.model_endpoints.validate(ep.id); client.model_endpoints.models(ep.id)   # ModelValidation.succeeded; ModelEndpoint.last_validation_succeeded records it
 client.model_endpoints.test(chat_endpoint_id, prompt="Say ok.")       # may spend tokens
 client.model_assignments.set(task="Scoring", topic_id=tid, model_endpoint_id=ep.id)
+client.model_assignments.set(task="WebSearch", search_provider_id=spid)   # or model_endpoint_id of an endpoint with supports_web_search
+client.search_providers.test_web_search("battery")
 
 sp = client.search_providers.create(name="HN", kind="HackerNews", max_results=10)
 client.search_providers.test(sp.id, query="battery"); client.search_providers.fetch_test("https://example.com")

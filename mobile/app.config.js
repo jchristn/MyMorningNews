@@ -41,7 +41,7 @@ const IOS_BUNDLE_ID = LOCAL_TEAM_ID ? BUNDLE_ID + '.dev' : BUNDLE_ID;
 // without the owner's approval.
 const RELEASE_VERSION = '0.1.0-alpha';
 const STORE_VERSION = '0.1.0';
-const BUILD_NUMBER = 15;
+const BUILD_NUMBER = 16;
 
 const ASSOCIATED_DOMAIN = 'app.mymorningnews.ai';
 const BRAND_BLUE = '#2563eb';
@@ -90,6 +90,9 @@ module.exports = () => {
       config: { usesNonExemptEncryption: false },
       associatedDomains: LOCAL_TEAM_ID ? [] : ['applinks:' + ASSOCIATED_DOMAIN],
       infoPlist: {
+        // The home screen squeezes "My Morning News" into "MyMorningNews" because it is too wide for the icon label;
+        // the shorter name fits with normal spacing. The App Store and in-app name stay My Morning News.
+        CFBundleDisplayName: 'Morning News',
         NSFaceIDUsageDescription: FACE_ID_USAGE,
         UIBackgroundModes: ['audio', 'remote-notification'],
         // The hosted service is HTTPS. Plain HTTP is allowed only for local development and self-hosted servers on a

@@ -11,8 +11,8 @@ namespace MyMorningNews.Sdk.TestHarness.Tests
 
     /// <summary>
     /// Briefing comparison provenance: 404 for an unknown briefing, then an edition that covers no active topic is composed
-    /// (no model calls) and its briefing reports Compared false with a note, every change kind counted, and no baselines.
-    /// Skipped when the edition would cover active topics or the composition does not finish.
+    /// (no model calls). With nothing new it is not published, so its briefing and comparison answer 404.
+    /// Skipped when the edition would cover active topics.
     /// </summary>
     public class BriefingComparisonTest : TestBase
     {
@@ -59,31 +59,30 @@ namespace MyMorningNews.Sdk.TestHarness.Tests
             Briefing queued = await StepAsync(context, result, "POST edition compose", () => c.Editions.ComposeAsync(id, token)).ConfigureAwait(false);
             string briefingId = queued.Id;
             context.Cleanup.Add("briefing:" + briefingId, ct => c.Briefings.DeleteAsync(briefingId, ct));
-            BriefingDetailResponse detail = await StepAsync(context, result, "GET briefing until composed", () => WaitAsync(c, briefingId, token)).ConfigureAwait(false);
-            if (detail.Briefing.Status != BriefingStatusEnum.Ready) throw new SkipTestException("The empty edition did not compose (" + detail.Briefing.Status + ": " + detail.Briefing.ErrorMessage + ").");
-
-            BriefingComparisonResponse cmp = await StepAsync(context, result, "GET briefing comparison", () => c.Briefings.GetComparisonAsync(briefingId, token)).ConfigureAwait(false);
-            Helpers.Equal(briefingId, cmp.BriefingId, "briefing id");
-            Helpers.True(!cmp.Compared, "a standalone edition briefing is not compared");
-            Helpers.NotEmpty(cmp.Note, "a standalone briefing explains why");
-            Helpers.True(cmp.Baselines.Count == 0 && cmp.Deltas.Count == 0 && cmp.Summary == null, "no baselines, deltas, or summary");
-            foreach (string kind in new[] { "NewDevelopment", "ChangedFact", "Resolved", "Correction", "Unchanged", "Unavailable" })
-                Helpers.True(cmp.Counts.ContainsKey(kind), "counts include " + kind);
-
-            await StepAsync(context, result, "DELETE briefing", () => c.Briefings.DeleteAsync(briefingId, token)).ConfigureAwait(false);
+            await StepAsync(context, result, "GET briefing until the empty edition is dropped (404)", () => WaitUntilDroppedAsync(c, briefingId, token)).ConfigureAwait(false);
             context.Cleanup.Remove("briefing:" + briefingId);
+            await StepAsync(context, result, "GET comparison of the dropped briefing (404)", () => Helpers.ExpectErrorAsync(() => c.Briefings.GetComparisonAsync(briefingId, token), 404)).ConfigureAwait(false);
             await StepAsync(context, result, "DELETE edition", () => c.Editions.DeleteAsync(id, token)).ConfigureAwait(false);
             context.Cleanup.Remove("edition:" + id);
             await StepAsync(context, result, "DELETE topic", () => Fixtures.DeleteTopicAsync(context, c, topic.Id, token)).ConfigureAwait(false);
         }
 
-        private static async Task<BriefingDetailResponse> WaitAsync(MyMorningNewsClient client, string briefingId, CancellationToken token)
+        private static async Task WaitUntilDroppedAsync(MyMorningNewsClient client, string briefingId, CancellationToken token)
         {
             DateTime deadline = DateTime.UtcNow.AddSeconds(90);
             while (true)
             {
-                BriefingDetailResponse detail = await client.Briefings.GetAsync(briefingId, token).ConfigureAwait(false);
-                if (detail.Briefing.Status == BriefingStatusEnum.Ready || detail.Briefing.Status == BriefingStatusEnum.Failed || DateTime.UtcNow > deadline) return detail;
+                try
+                {
+                    BriefingDetailResponse detail = await client.Briefings.GetAsync(briefingId, token).ConfigureAwait(false);
+                    if (detail.Briefing.Status == BriefingStatusEnum.Failed) throw new InvalidOperationException("The empty edition failed to compose: " + detail.Briefing.ErrorMessage);
+                }
+                catch (MyMorningNewsException ex) when (ex.StatusCode == 404)
+                {
+                    return;
+                }
+
+                if (DateTime.UtcNow > deadline) throw new TimeoutException("The empty edition's briefing was still there after 90 seconds.");
                 await Task.Delay(1000, token).ConfigureAwait(false);
             }
         }

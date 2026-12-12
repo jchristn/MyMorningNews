@@ -33,16 +33,15 @@ namespace MyMorningNews.Core.Pipeline.Stages
         public async Task<StageOutcome> ExecuteAsync(RunContext ctx, PipelineServices services, CancellationToken token)
         {
             List<string> blocked = ctx.Constraints.Where(c => c.Kind == ConstraintKindEnum.BlockedDomain).Select(c => c.Value).ToList();
-            object sync = new object();
+            SourceItem?[] read = new SourceItem?[ctx.Selected.Count];
             using (SemaphoreSlim gate = new SemaphoreSlim(services.Settings.Pipeline.MaxParallelFetches))
             {
-                await Task.WhenAll(ctx.Selected.Select(async r =>
+                await Task.WhenAll(ctx.Selected.Select(async (r, index) =>
                 {
                     await gate.WaitAsync(token).ConfigureAwait(false);
                     try
                     {
-                        SourceItem? source = await ReadOrFetchAsync(ctx, services, r, blocked, token).ConfigureAwait(false);
-                        if (source != null) lock (sync) ctx.Sources.Add(source);
+                        read[index] = await ReadOrFetchAsync(ctx, services, r, blocked, token).ConfigureAwait(false);
                     }
                     finally
                     {
@@ -51,6 +50,8 @@ namespace MyMorningNews.Core.Pipeline.Stages
                 })).ConfigureAwait(false);
             }
 
+            // Selection order, not the order the pages happened to arrive in.
+            ctx.Sources.AddRange(read.OfType<SourceItem>());
             ctx.Run.SourceCount = ctx.Sources.Count;
             if (ctx.Selected.Count > 0 && ctx.Sources.Count == 0)
             {

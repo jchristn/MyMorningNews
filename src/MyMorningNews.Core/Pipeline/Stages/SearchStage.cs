@@ -56,10 +56,10 @@ namespace MyMorningNews.Core.Pipeline.Stages
 
             int succeeded = 0;
             string? firstError = null;
-            object gateLock = new object();
+            List<SearchResult>[] found = calls.Select(_ => new List<SearchResult>()).ToArray();
             using (SemaphoreSlim gate = new SemaphoreSlim(4))
             {
-                await Task.WhenAll(calls.Select(async call =>
+                await Task.WhenAll(calls.Select(async (call, index) =>
                 {
                     await gate.WaitAsync(token).ConfigureAwait(false);
                     try
@@ -110,7 +110,7 @@ namespace MyMorningNews.Core.Pipeline.Stages
                                 Rank = h.Rank,
                                 Provider = h.Provider
                             }, token).ConfigureAwait(false);
-                            lock (gateLock) ctx.Results.Add(result);
+                            found[index].Add(result);
                         }
                     }
                     finally
@@ -120,6 +120,8 @@ namespace MyMorningNews.Core.Pipeline.Stages
                 })).ConfigureAwait(false);
             }
 
+            // Planned order, not the order the searches happened to finish in, so equal results give equal runs.
+            ctx.Results.AddRange(found.SelectMany(r => r));
             if (calls.Count > 0 && succeeded == 0)
             {
                 string detail = firstError == null ? String.Empty : " First error: " + (firstError.Length > 400 ? firstError.Substring(0, 400) : firstError);

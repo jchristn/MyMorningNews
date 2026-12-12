@@ -1336,16 +1336,22 @@ async function main() {
         await expectError(client.editions.preview(S.editionId, { templateContent: '---\nname: x\n---\n## S\n<!-- mmn:section source=nonsense -->\n' }), 400, 'TemplateInvalid');
     });
 
-    await run('editions.compose and briefing ready', async () => {
+    await run('editions.compose (an edition with nothing new is not published)', async () => {
         if (!S.editionId) skip('no edition');
         const covered = (await client.editions.get(S.editionId)).coveredTopicIds;
         if (covered.length > 0) skip('edition covers active topics; compose would call a model');
         const queued = await client.editions.compose(S.editionId);
-        S.briefingId = queued.id;
-        onCleanup('briefing', () => client.briefings.remove(queued.id));
         assert(['Queued', 'Composing', 'Ready'].includes(queued.status), 'queued');
-        const d = await poll(() => client.briefings.get(queued.id), (x) => x.briefing.status === 'Ready' || x.briefing.status === 'Failed', 90000, 1000);
-        assertEqual(d.briefing.status, 'Ready', 'briefing composed (error: ' + d.briefing.errorMessage + ')');
+        // An edition with nothing new is composed and then not published: the queued briefing goes away.
+        const gone = await poll(async () => {
+            try {
+                return (await client.briefings.get(queued.id)).briefing;
+            } catch (err) {
+                if (err.status === 404) return null;
+                throw err;
+            }
+        }, (b) => b === null || b.status === 'Failed', 90000, 1000);
+        assertEqual(gone, null, 'an edition with nothing new publishes no briefing');
         const calls = await client.llmCalls.list({ briefingId: queued.id });
         assertEqual(calls.totalRecords, 0, 'composing an empty edition made no model calls');
     });

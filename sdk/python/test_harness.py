@@ -1184,7 +1184,7 @@ def t_edition_publications(h: Harness) -> None:
     expect_error(NotFoundError, lambda: h.client.editions.publications("edn_missing"))
 
 
-@case("Briefings: comparison of a standalone edition briefing")
+@case("Briefings: an edition with nothing new is not published")
 def t_briefing_comparison(h: Harness) -> None:
     h.need("tenant")
     expect_error(NotFoundError, lambda: h.client.briefings.comparison("brf_missing"))
@@ -1200,21 +1200,17 @@ def t_briefing_comparison(h: Harness) -> None:
     queued = h.client.editions.compose(eid)
     bid = queued.id
     h.on_cleanup("briefing " + bid, lambda: h.client.briefings.delete(bid))
+    # An edition with nothing new is composed and then not published: the queued briefing goes away.
     deadline = time.time() + 90
-    detail = h.client.briefings.get(bid)
-    while detail.briefing.status not in ("Ready", "Failed") and time.time() < deadline:
-        time.sleep(1)
-        detail = h.client.briefings.get(bid)
-    if detail.briefing.status != "Ready":
-        raise Skip("the empty edition did not compose (" + str(detail.briefing.status) + ")")
-    c = h.client.briefings.comparison(bid)
-    eq(c.briefing_id, bid, "briefing id")
-    eq(c.compared, False, "not compared")
-    check(c.note, "note explains why")
-    eq(c.baselines, [], "no baselines")
-    eq(c.deltas, [], "no deltas")
-    for k in ("NewDevelopment", "ChangedFact", "Resolved", "Correction", "Unchanged", "Unavailable"):
-        check(isinstance((c.counts or {}).get(k), int), "count for " + k)
+    dropped = False
+    while not dropped and time.time() < deadline:
+        try:
+            check(h.client.briefings.get(bid).briefing.status != "Failed", "the empty edition composed")
+            time.sleep(1)
+        except NotFoundError:
+            dropped = True
+    check(dropped, "an edition with nothing new publishes no briefing")
+    expect_error(NotFoundError, lambda: h.client.briefings.comparison(bid))
 
 
 @case("Editions: compose and preview", needs_run=True)

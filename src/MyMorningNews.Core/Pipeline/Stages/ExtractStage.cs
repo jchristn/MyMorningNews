@@ -38,10 +38,10 @@ namespace MyMorningNews.Core.Pipeline.Stages
             int quotes = 0;
             int verified = 0;
             string? lastError = null;
-            object sync = new object();
+            List<Candidate>[] extracted = ctx.Sources.Select(_ => new List<Candidate>()).ToArray();
             using (SemaphoreSlim gate = new SemaphoreSlim(Math.Max(1, services.Settings.Pipeline.MaxConcurrentModelCalls)))
             {
-                await Task.WhenAll(ctx.Sources.Select(async source =>
+                await Task.WhenAll(ctx.Sources.Select(async (source, index) =>
                 {
                     await gate.WaitAsync(token).ConfigureAwait(false);
                     try
@@ -80,7 +80,7 @@ namespace MyMorningNews.Core.Pipeline.Stages
                                 }, token).ConfigureAwait(false));
                             }
 
-                            if (c.Evidence.Count > 0) lock (sync) ctx.Candidates.Add(c);
+                            if (c.Evidence.Count > 0) extracted[index].Add(c);
                         }
                     }
                     catch (ModelCallException ex)
@@ -95,6 +95,8 @@ namespace MyMorningNews.Core.Pipeline.Stages
                 })).ConfigureAwait(false);
             }
 
+            // Source order: of two copies of one story, dedupe keeps the first, which must not depend on which call finished first.
+            ctx.Candidates.AddRange(extracted.SelectMany(c => c));
             MyMorningNewsTelemetry.Add(MyMorningNewsTelemetry.EvidenceQuotes, verified, "outcome", "verified");
             MyMorningNewsTelemetry.Add(MyMorningNewsTelemetry.EvidenceQuotes, quotes - verified, "outcome", "unverified");
             if (ctx.Sources.Count > 0 && failures == ctx.Sources.Count) throw new InvalidOperationException("Extraction failed for every source: " + lastError);
